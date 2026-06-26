@@ -56,11 +56,14 @@ export class GameEngine {
       onMemorizeEnd: options.onMemorizeEnd || (() => { }), // Called when numbers are covered
       onTileTapSuccess: options.onTileTapSuccess || (() => { }), // (value, tileElement)
       onTileTapFail: options.onTileTapFail || (() => { }), // (value, expectedValue, tileElement)
-      onStageClear: options.onStageClear || (() => { }), // (levelInfo)
+      onStageClear: options.onStageClear || (() => { }), // (levelInfo, clearTimeSec)
       onTimeout: options.onTimeout || (() => { }),
       onGameOver: options.onGameOver || (() => { }),
       onAllClear: options.onAllClear || (() => { })
     };
+
+    this.inputStartTime = 0;
+    this.inputPauseTime = 0;
 
     this.initTilePool();
     this.applyWebViewDefense();
@@ -283,6 +286,9 @@ export class GameEngine {
     this.prePauseState = this.state;
     this.setState('paused');
     this.stopTimer();
+    if (this.prePauseState === 'input') {
+      this.inputPauseTime = performance.now();
+    }
   }
 
   resume() {
@@ -291,6 +297,9 @@ export class GameEngine {
     if (this.state === 'memorize') {
       this.lastFrameTime = performance.now();
       this.startTimer();
+    } else if (this.state === 'input') {
+      const pauseDuration = performance.now() - this.inputPauseTime;
+      this.inputStartTime += pauseDuration;
     }
   }
 
@@ -299,6 +308,8 @@ export class GameEngine {
    */
   coverNumbers() {
     this.setState('input');
+    this.inputStartTime = performance.now();
+    this.inputPauseTime = 0;
 
     this.tiles.forEach(tileState => {
       if (!tileState.clicked) {
@@ -344,7 +355,9 @@ export class GameEngine {
         this.callbacks.onTileTapSuccess(tappedVal, tileEl);
         // Stage cleared!
         this.setState('success');
-        this.callbacks.onStageClear(this.levelConfig);
+        const clearTimeMs = performance.now() - this.inputStartTime;
+        const clearTimeSec = parseFloat((clearTimeMs / 1000).toFixed(3));
+        this.callbacks.onStageClear(this.levelConfig, clearTimeSec);
       } else {
         // Move to next target number
         this.currentTargetValue = this.targetSequence[nextIndex];

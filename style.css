@@ -1,6 +1,28 @@
 /* CSAT Physical Time-Attack Stylesheet */
 
 :root {
+  /* 9등급 ~ 1등급 단색 고대비 배열 */
+  --color-grade-9: #8e8e93;
+  --color-grade-8: #007aff;
+  --color-grade-7: #af52de;
+  --color-grade-6: #34c759;
+  --color-grade-5: #a06a42;
+  --color-grade-4: #00c7be;
+  --color-grade-3: #ffcc00;
+  --color-grade-2: #ff9500;
+  --color-grade-1: #ff3b30;
+
+  /* 검은 배경 전용 네온 글로우 효과 */
+  --neon-glow-1: 0 0 10px #ff3b30, 0 0 20px #ff3b30;
+  --neon-glow-2: 0 0 8px rgba(255, 149, 0, 0.25);
+  --neon-glow-3: 0 0 8px rgba(255, 204, 0, 0.25);
+  --neon-glow-4: 0 0 8px rgba(0, 199, 190, 0.25);
+  --neon-glow-5: 0 0 8px rgba(160, 106, 66, 0.25);
+  --neon-glow-6: 0 0 8px rgba(52, 199, 89, 0.25);
+  --neon-glow-7: 0 0 8px rgba(175, 82, 222, 0.25);
+  --neon-glow-8: 0 0 8px rgba(0, 122, 255, 0.25);
+  --neon-glow-9: 0 0 6px rgba(142, 142, 147, 0.15);
+
   /* Dynamic Color Palette (Hues are harmonized) */
   --bg-app: #080a0f;
   --bg-card: rgba(18, 22, 33, 0.75);
@@ -56,7 +78,7 @@ html {
 }
 
 /* Safe Area Inset constraints for iOS/Android WebView wrapper */
-#app-viewport {
+#appViewport {
   position: relative;
   width: 100%;
   height: 100%;
@@ -99,10 +121,17 @@ html {
 }
 
 .screen-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
-  justify-content: space-between;
+  background: var(--bg-app);
+  justify-content: center;
   align-items: center;
-  margin-bottom: 24px;
+  height: 60px;
+  z-index: 100;
+  box-shadow: 0 10px 30px #080a0f80;
 }
 
 .screen-header h2 {
@@ -112,18 +141,26 @@ html {
 }
 
 .btn-back {
-  background: none;
+  position: absolute;
+  top: 0;
+  left: 0;
   border: none;
+  background: transparent;
   color: var(--text-main);
   font-size: 1.5rem;
-  padding: 8px;
   cursor: pointer;
+  width: 60px;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 101;
 }
 
 /* -------------------------------------------------------------------------- */
 /* 2. Home Screen Styling                                                    */
 /* -------------------------------------------------------------------------- */
-#screen-home {
+#screenHome {
   justify-content: space-between;
   align-items: center;
   text-align: center;
@@ -208,6 +245,7 @@ html {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  align-items: center;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -226,6 +264,7 @@ html {
   transition: transform 0.1s ease, filter 0.2s ease, box-shadow 0.2s ease;
   position: relative;
   overflow: hidden;
+  max-width: 240px;
 }
 
 .btn:active {
@@ -264,7 +303,7 @@ html {
 /* 4. Level Select Grid (Clean, Responsive)                                   */
 /* -------------------------------------------------------------------------- */
 .stages-scroll-container {
-  flex: 1;
+  padding-top: 50px;
   overflow-y: auto;
   padding-bottom: 24px;
 }
@@ -276,6 +315,8 @@ html {
 
 .grade-section {
   margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px dashed #ffffff33;
 }
 
 .grade-section-title {
@@ -284,7 +325,7 @@ html {
   color: var(--text-muted);
   margin-bottom: 12px;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   padding-bottom: 6px;
 }
@@ -327,6 +368,20 @@ html {
   font-size: 0.65rem;
   opacity: 0.5;
   font-weight: 600;
+}
+
+.lvl-best-time {
+  font-size: 0.6rem;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.test-best {
+  color: var(--color-accent);
+  font-weight: bold;
+  margin-left: 8px;
 }
 
 .btn-level.unlocked {
@@ -422,7 +477,7 @@ html {
 /* -------------------------------------------------------------------------- */
 /* 5. Game Screen & Board                                                     */
 /* -------------------------------------------------------------------------- */
-#screen-game {
+#screenGame {
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -673,13 +728,14 @@ html {
 }
 
 .game-tile.clicked {
-  opacity: 0.15;
-  background: rgba(0, 0, 0, 0.2);
-  border-color: transparent;
-  color: transparent;
+  opacity: 0.85;
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #10b981;
+  font-weight: 700;
   cursor: default;
   pointer-events: none;
-  transform: scale(0.92) translateZ(0);
+  transform: scale(0.95) translateZ(0);
 }
 
 .game-tile.covered {
@@ -865,7 +921,7 @@ html {
 .modal-content {
   background: var(--bg-card);
   border: 1px solid var(--bg-card-border);
-  padding: 30px 24px;
+  padding: 24px 16px;
   border-radius: 20px;
   width: 100%;
   text-align: center;
@@ -896,6 +952,7 @@ html {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  align-items: center;
 }
 
 .alert-icon {
@@ -905,6 +962,10 @@ html {
 
 .alert-text-wrong {
   color: var(--color-error);
+}
+
+.alert-text-success {
+  color: #10b981;
 }
 
 .result-stats {
@@ -921,6 +982,7 @@ html {
 .result-row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   font-size: 0.9rem;
   color: var(--text-muted);
 }
@@ -928,6 +990,8 @@ html {
 .result-val {
   color: var(--text-main);
   font-weight: 700;
+  border-radius: 80px;
+  padding: 6px 8px;
 }
 
 .result-val.highlight {
@@ -1149,7 +1213,7 @@ input:checked+.slider:before {
 .subject-badge {
   margin-left: 8px;
   font-size: 0.8rem;
-  padding: 3px 10px;
+  padding: 0 10px;
   border-radius: 9999px;
   font-weight: 800;
   letter-spacing: -0.01em;
@@ -1159,232 +1223,254 @@ input:checked+.slider:before {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  height: 28px;
+  line-height: 28px;
 }
 
 /* --- Grade Color Themes (Applies to Badges and Unlocked Buttons) --- */
 
-/* 1등급: Rainbow Theme */
+/* 1등급: Red with Neon Glow */
 .grade-1 {
-  border-color: #ef4444 !important;
+  border-color: var(--color-grade-1) !important;
   color: #fff !important;
-  animation: rainbow-border 6s linear infinite, rainbow-glow 3s ease-in-out infinite alternate !important;
+  box-shadow: var(--neon-glow-1) !important;
 }
 
-/* Dynamic background gradients for Grade 1 badges and text panels */
 .subject-badge.grade-1,
 .game-grade-badge.grade-1,
 .result-val.grade-1 {
-  background: linear-gradient(135deg, #ef4444, #f97316, #eab308, #10b981, #3b82f6, #8b5cf6, #ef4444) !important;
-  animation: rainbow-flow 6s linear infinite, rainbow-glow 3s ease-in-out infinite alternate !important;
+  background: var(--color-grade-1) !important;
   color: white !important;
-  border: none !important;
+  border-color: var(--color-grade-1) !important;
+  box-shadow: var(--neon-glow-1) !important;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+}
+
+.btn-level.unlocked.grade-1 {
+  background: rgba(255, 59, 48, 0.08) !important;
 }
 
 .btn-level.unlocked.grade-1 .lvl-time-large,
 .btn-test-action.unlocked.grade-1 .test-title {
-  color: #fff !important;
-  text-shadow: 0 0 5px rgba(255, 255, 255, 0.8) !important;
+  color: var(--color-grade-1) !important;
+  text-shadow: var(--neon-glow-1) !important;
 }
 
-/* 2등급: 보라 (Purple / Violet) */
+/* 2등급: 주황 (Orange) */
 .grade-2 {
-  border-color: #a855f7 !important;
-  color: #f3e8ff !important;
-  box-shadow: 0 0 8px rgba(168, 85, 247, 0.25) !important;
+  border-color: var(--color-grade-2) !important;
+  color: #fff !important;
+  box-shadow: var(--neon-glow-2) !important;
 }
 
 .btn-level.unlocked.grade-2 {
-  background: rgba(168, 85, 247, 0.08) !important;
+  background: rgba(255, 149, 0, 0.08) !important;
 }
 
 .btn-level.unlocked.grade-2 .lvl-time-large,
 .btn-test-action.unlocked.grade-2 .test-title {
-  color: #d8b4fe;
+  color: var(--color-grade-2) !important;
+  text-shadow: var(--neon-glow-2) !important;
 }
 
-/* 3등급: 남색 (Indigo) */
+/* 3등급: 노랑 (Yellow) */
 .grade-3 {
-  border-color: #6366f1 !important;
-  color: #e0e7ff !important;
-  box-shadow: 0 0 8px rgba(99, 102, 241, 0.25) !important;
+  border-color: var(--color-grade-3) !important;
+  color: #fff !important;
+  box-shadow: var(--neon-glow-3) !important;
 }
 
 .btn-level.unlocked.grade-3 {
-  background: rgba(99, 102, 241, 0.08) !important;
+  background: rgba(255, 204, 0, 0.08) !important;
 }
 
 .btn-level.unlocked.grade-3 .lvl-time-large,
 .btn-test-action.unlocked.grade-3 .test-title {
-  color: #a5b4fc;
+  color: var(--color-grade-3) !important;
+  text-shadow: var(--neon-glow-3) !important;
 }
 
-/* 4등급: 파랑 (Blue) */
+/* 4등급: 청록 (Cyan / Teal) */
 .grade-4 {
-  border-color: #3b82f6 !important;
-  color: #dbeafe !important;
-  box-shadow: 0 0 8px rgba(59, 130, 246, 0.25) !important;
+  border-color: var(--color-grade-4) !important;
+  color: #fff !important;
+  box-shadow: var(--neon-glow-4) !important;
 }
 
 .btn-level.unlocked.grade-4 {
-  background: rgba(59, 130, 246, 0.08) !important;
+  background: rgba(0, 199, 190, 0.08) !important;
 }
 
 .btn-level.unlocked.grade-4 .lvl-time-large,
 .btn-test-action.unlocked.grade-4 .test-title {
-  color: #93c5fd;
+  color: var(--color-grade-4) !important;
+  text-shadow: var(--neon-glow-4) !important;
 }
 
-/* 5등급: 초록 (Green) */
+/* 5등급: 갈색 (Brown / Cocoa) */
 .grade-5 {
-  border-color: #10b981 !important;
-  color: #d1fae5 !important;
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.25) !important;
+  border-color: var(--color-grade-5) !important;
+  color: #fff !important;
+  box-shadow: var(--neon-glow-5) !important;
 }
 
 .btn-level.unlocked.grade-5 {
-  background: rgba(16, 185, 129, 0.08) !important;
+  background: rgba(160, 106, 66, 0.08) !important;
 }
 
 .btn-level.unlocked.grade-5 .lvl-time-large,
 .btn-test-action.unlocked.grade-5 .test-title {
-  color: #34d399;
+  color: var(--color-grade-5) !important;
+  text-shadow: var(--neon-glow-5) !important;
 }
 
-/* 6등급: 노랑 (Yellow) */
+/* 6등급: 초록 (Green) */
 .grade-6 {
-  border-color: #eab308 !important;
-  color: #fef9c3 !important;
-  box-shadow: 0 0 8px rgba(234, 179, 8, 0.25) !important;
+  border-color: var(--color-grade-6) !important;
+  color: #fff !important;
+  box-shadow: var(--neon-glow-6) !important;
 }
 
 .btn-level.unlocked.grade-6 {
-  background: rgba(234, 179, 8, 0.08) !important;
+  background: rgba(52, 199, 89, 0.08) !important;
 }
 
 .btn-level.unlocked.grade-6 .lvl-time-large,
 .btn-test-action.unlocked.grade-6 .test-title {
-  color: #fde047;
+  color: var(--color-grade-6) !important;
+  text-shadow: var(--neon-glow-6) !important;
 }
 
-/* 7등급: 주황 (Orange) */
+/* 7등급: 보라 (Purple / Violet) */
 .grade-7 {
-  border-color: #f97316 !important;
-  color: #ffedd5 !important;
-  box-shadow: 0 0 8px rgba(249, 115, 22, 0.25) !important;
+  border-color: var(--color-grade-7) !important;
+  color: #fff !important;
+  box-shadow: var(--neon-glow-7) !important;
 }
 
 .btn-level.unlocked.grade-7 {
-  background: rgba(249, 115, 22, 0.08) !important;
+  background: rgba(175, 82, 222, 0.08) !important;
 }
 
 .btn-level.unlocked.grade-7 .lvl-time-large,
 .btn-test-action.unlocked.grade-7 .test-title {
-  color: #fdba74;
+  color: var(--color-grade-7) !important;
+  text-shadow: var(--neon-glow-7) !important;
 }
 
-/* 8등급: 빨강 (Red) */
+/* 8등급: 파랑 (Blue) */
 .grade-8 {
-  border-color: #ef4444 !important;
-  color: #fee2e2 !important;
-  box-shadow: 0 0 8px rgba(239, 68, 68, 0.25) !important;
+  border-color: var(--color-grade-8) !important;
+  color: #fff !important;
+  box-shadow: var(--neon-glow-8) !important;
 }
 
 .btn-level.unlocked.grade-8 {
-  background: rgba(239, 68, 68, 0.08) !important;
+  background: rgba(0, 122, 255, 0.08) !important;
 }
 
 .btn-level.unlocked.grade-8 .lvl-time-large,
 .btn-test-action.unlocked.grade-8 .test-title {
-  color: #fca5a5;
+  color: var(--color-grade-8) !important;
+  text-shadow: var(--neon-glow-8) !important;
 }
 
-/* 9등급: 하얀색 (White / Silver) */
+/* 9등급: 회색 (Grey) */
 .grade-9 {
-  border-color: #e2e8f0 !important;
-  color: #f8fafc !important;
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.15) !important;
+  border-color: var(--color-grade-9) !important;
+  color: #fff !important;
+  box-shadow: var(--neon-glow-9) !important;
 }
 
 .btn-level.unlocked.grade-9 {
-  background: rgba(255, 255, 255, 0.05) !important;
+  background: rgba(142, 142, 147, 0.05) !important;
 }
 
 .btn-level.unlocked.grade-9 .lvl-time-large,
 .btn-test-action.unlocked.grade-9 .test-title {
-  color: #f1f5f9;
+  color: var(--color-grade-9) !important;
+  text-shadow: var(--neon-glow-9) !important;
 }
 
 /* Badge-specific background fill and text color contrast overrides */
 .subject-badge.grade-9,
 .game-grade-badge.grade-9,
 .result-val.grade-9 {
-  background: #f1f5f9 !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
-  text-shadow: none !important;
+  background: var(--color-grade-9) !important;
+  color: #fff !important;
+  border-color: var(--color-grade-9) !important;
+  box-shadow: var(--neon-glow-9) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
 .subject-badge.grade-8,
 .game-grade-badge.grade-8,
 .result-val.grade-8 {
-  background: #ef4444 !important;
-  color: #ffffff !important;
-  border-color: #dc2626 !important;
+  background: var(--color-grade-8) !important;
+  color: #fff !important;
+  border-color: var(--color-grade-8) !important;
+  box-shadow: var(--neon-glow-8) !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
 .subject-badge.grade-7,
 .game-grade-badge.grade-7,
 .result-val.grade-7 {
-  background: #f97316 !important;
-  color: #ffffff !important;
-  border-color: #ea580c !important;
+  background: var(--color-grade-7) !important;
+  color: #fff !important;
+  border-color: var(--color-grade-7) !important;
+  box-shadow: var(--neon-glow-7) !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
 .subject-badge.grade-6,
 .game-grade-badge.grade-6,
 .result-val.grade-6 {
-  background: #eab308 !important;
-  color: #0f172a !important;
-  border-color: #ca8a04 !important;
-  text-shadow: none !important;
+  background: var(--color-grade-6) !important;
+  color: #fff !important;
+  border-color: var(--color-grade-6) !important;
+  box-shadow: var(--neon-glow-6) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
 .subject-badge.grade-5,
 .game-grade-badge.grade-5,
 .result-val.grade-5 {
-  background: #10b981 !important;
-  color: #ffffff !important;
-  border-color: #059669 !important;
+  background: var(--color-grade-5) !important;
+  color: #fff !important;
+  border-color: var(--color-grade-5) !important;
+  box-shadow: var(--neon-glow-5) !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
 .subject-badge.grade-4,
 .game-grade-badge.grade-4,
 .result-val.grade-4 {
-  background: #3b82f6 !important;
-  color: #ffffff !important;
-  border-color: #2563eb !important;
+  background: var(--color-grade-4) !important;
+  color: #fff !important;
+  border-color: var(--color-grade-4) !important;
+  box-shadow: var(--neon-glow-4) !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
 .subject-badge.grade-3,
 .game-grade-badge.grade-3,
 .result-val.grade-3 {
-  background: #6366f1 !important;
-  color: #ffffff !important;
-  border-color: #4f46e5 !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+  background: var(--color-grade-3) !important;
+  color: #0f172a !important;
+  /* Yellow text contrast */
+  border-color: var(--color-grade-3) !important;
+  box-shadow: var(--neon-glow-3) !important;
+  text-shadow: none !important;
 }
 
 .subject-badge.grade-2,
 .game-grade-badge.grade-2,
 .result-val.grade-2 {
-  background: #a855f7 !important;
-  color: #ffffff !important;
-  border-color: #9333ea !important;
+  background: var(--color-grade-2) !important;
+  color: #fff !important;
+  border-color: var(--color-grade-2) !important;
+  box-shadow: var(--neon-glow-2) !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
@@ -1550,17 +1636,13 @@ input:checked+.slider:before {
 /* Stages title layout & subtitle */
 .stages-header-title-wrapper {
   display: flex;
-  flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
 }
 
 .stages-best-record {
-  font-size: 0.72rem;
-  color: var(--color-primary-light);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  opacity: 0.85;
+  margin-left: 5px;
 }
 
 /* Grade tag text color & gradient header overrides in stage list selector */
@@ -1579,70 +1661,68 @@ input:checked+.slider:before {
   text-shadow: none;
 }
 
-/* 9등급: 하얀색 배지 */
+/* 9등급: 회색 배지 */
 .grade-tag.grade-9 {
-  background: #f1f5f9 !important;
-  color: #0f172a !important;
-  border: 1px solid #cbd5e1 !important;
+  background: var(--color-grade-9) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--color-grade-9) !important;
 }
 
-/* 8등급: 빨간색 배지 */
+/* 8등급: 파란색 배지 */
 .grade-tag.grade-8 {
-  background: #ef4444 !important;
+  background: var(--color-grade-8) !important;
   color: #ffffff !important;
-  border: 1px solid #dc2626 !important;
+  border: 1px solid var(--color-grade-8) !important;
 }
 
-/* 7등급: 주황색 배지 */
+/* 7등급: 보라색 배지 */
 .grade-tag.grade-7 {
-  background: #f97316 !important;
+  background: var(--color-grade-7) !important;
   color: #ffffff !important;
-  border: 1px solid #ea580c !important;
+  border: 1px solid var(--color-grade-7) !important;
 }
 
-/* 6등급: 노란색 배지 */
+/* 6등급: 초록색 배지 */
 .grade-tag.grade-6 {
-  background: #eab308 !important;
-  color: #0f172a !important;
-  border: 1px solid #ca8a04 !important;
+  background: var(--color-grade-6) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--color-grade-6) !important;
 }
 
-/* 5등급: 초록색 배지 */
+/* 5등급: 핑크색 배지 */
 .grade-tag.grade-5 {
-  background: #10b981 !important;
+  background: var(--color-grade-5) !important;
   color: #ffffff !important;
-  border: 1px solid #059669 !important;
+  border: 1px solid var(--color-grade-5) !important;
 }
 
-/* 4등급: 파란색 배지 */
+/* 4등급: 청록색 배지 */
 .grade-tag.grade-4 {
-  background: #3b82f6 !important;
+  background: var(--color-grade-4) !important;
   color: #ffffff !important;
-  border: 1px solid #2563eb !important;
+  border: 1px solid var(--color-grade-4) !important;
 }
 
-/* 3등급: 남색 배지 */
+/* 3등급: 노란색 배지 */
 .grade-tag.grade-3 {
-  background: #6366f1 !important;
-  color: #ffffff !important;
-  border: 1px solid #4f46e5 !important;
+  background: var(--color-grade-3) !important;
+  color: #0f172a !important;
+  border: 1px solid var(--color-grade-3) !important;
 }
 
-/* 2등급: 보라색 배지 */
+/* 2등급: 주황색 배지 */
 .grade-tag.grade-2 {
-  background: #a855f7 !important;
+  background: var(--color-grade-2) !important;
   color: #ffffff !important;
-  border: 1px solid #9333ea !important;
+  border: 1px solid var(--color-grade-2) !important;
 }
 
-/* 1등급: 흐르는 풀컬러 무지개 배지 */
+/* 1등급: 빨간색 배지 */
 .grade-tag.grade-1 {
-  background: linear-gradient(135deg, #ef4444, #f97316, #eab308, #10b981, #3b82f6, #8b5cf6, #ef4444) !important;
-  animation: rainbow-flow 6s linear infinite !important;
+  background: var(--color-grade-1) !important;
   color: #ffffff !important;
-  border: none !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
-  box-shadow: 0 2px 10px rgba(239, 68, 68, 0.4) !important;
+  border: 1px solid var(--color-grade-1) !important;
+  box-shadow: var(--neon-glow-1) !important;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1697,5 +1777,67 @@ input:checked+.slider:before {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+   0등급 (감독관): Supervisor Theme
+   ========================================================================== */
+.grade-0,
+.supervisor-master {
+  background: linear-gradient(135deg, #ff3b30, #ff9500, #ffcc00, #34c759, #007aff, #af52de, #ff2d55) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+  animation: rainbowFlow 8s ease infinite !important;
+  font-weight: 900 !important;
+  text-shadow: none !important;
+}
+
+/* Badge overrides for Grade 0 to show borders with infinite floating/bouncing glow */
+.subject-badge.grade-0,
+.game-grade-badge.grade-0,
+.result-val.grade-0 {
+  padding: 2px 10px !important;
+  display: inline-flex !important;
+  border-radius: 9999px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.3) !important;
+  animation: supervisorBounce .8s linear infinite alternate !important;
+  /* Floating bounce */
+}
+
+.btn-level.unlocked.grade-0 {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+@keyframes rainbowFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes supervisorBounce {
+  0% {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 10px rgba(255, 255, 255, 0.1);
+  }
+
+  50% {
+    transform: translateY(0px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 255, 255, 0.25);
+  }
+
+  100% {
+    transform: translateY(2px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 10px rgba(255, 255, 255, 0.1);
   }
 }

@@ -19,10 +19,10 @@
 
 <body>
   <!-- App Main Viewport -->
-  <div id="app-viewport">
+  <div id="appViewport">
 
     <!-- 0. LOADING SCREEN OVERLAY -->
-    <div id="loading-overlay" class="loading-overlay">
+    <div id="loadingOverlay" class="loading-overlay">
       <div class="loading-content">
         <div class="spinner"></div>
         <p class="loading-text">시험지 인쇄 중...</p>
@@ -30,9 +30,9 @@
     </div>
 
     <!-- 1. HOME SCREEN -->
-    <section id="screen-home" class="screen active">
+    <section id="screenHome" class="screen active">
       <!-- Settings gear floating button -->
-      <button id="btn-settings" class="btn-settings-gear">⚙️</button>
+      <button id="btnSettings" class="btn-settings-gear">⚙️</button>
 
       <div class="logo-container">
         <div class="badge-suneung">대학수학능력시험</div>
@@ -41,63 +41,62 @@
       </div>
 
       <div class="menu-buttons">
-        <button id="btn-subject-korean" class="btn btn-subject" data-subject="korean">
+        <button id="btnSubjectKorean" class="btn btn-subject" data-subject="korean">
           <span class="subject-name">언어영역</span>
           <span class="subject-badge grade-9">9등급</span>
         </button>
-        <button id="btn-subject-math" class="btn btn-subject" data-subject="math">
+        <button id="btnSubjectMath" class="btn btn-subject" data-subject="math">
           <span class="subject-name">수리영역</span>
           <span class="subject-badge grade-9">9등급</span>
         </button>
-        <button id="btn-subject-english" class="btn btn-subject" data-subject="english">
+        <button id="btnSubjectEnglish" class="btn btn-subject" data-subject="english">
           <span class="subject-name">외국어영역</span>
           <span class="subject-badge grade-9">9등급</span>
         </button>
-        <button id="btn-subject-second" class="btn btn-subject" data-subject="second">
+        <button id="btnSubjectSecond" class="btn btn-subject" data-subject="second">
           <span class="subject-name">제2외국어영역</span>
           <span class="subject-badge grade-9">9등급</span>
         </button>
-        <button id="btn-quit" class="btn btn-quit-action">종료</button>
+        <button id="btnQuit" class="btn btn-quit-action">종료</button>
       </div>
     </section>
 
     <!-- 2. STAGES SCREEN -->
-    <section id="screen-stages" class="screen">
+    <section id="screenStages" class="screen">
       <header class="screen-header">
-        <button id="btn-stages-back" class="btn-back">←</button>
+        <button id="btnStagesBack" class="btn-back">〈</button>
         <div class="stages-header-title-wrapper">
-          <h2 id="stages-title">모의고사 선택</h2>
-          <div id="stages-best-record" class="stages-best-record">최고 기록: -</div>
+          <h2 id="stagesTitle">언어영역</h2>
+          <span id="stagesBestRecord" class="stages-best-record grade-tag">몇등급</span>
         </div>
-        <div style="width: 40px;"></div>
       </header>
 
       <div class="stages-scroll-container scrollable">
         <!-- Stages Grid will be populated by JavaScript -->
-        <div id="stages-container"></div>
+        <div id="stagesContainer"></div>
       </div>
     </section>
 
     <!-- 3. GAME PLAY SCREEN -->
-    <section id="screen-game" class="screen">
+    <section id="screenGame" class="screen">
       <!-- Game Top Status Bar -->
       <header class="game-header">
         <div class="header-left">
-          <div class="game-grade-badge" id="hud-grade">9등급</div>
-          <div class="game-level-tag"><span id="hud-level">1단계</span></div>
+          <div class="game-grade-badge" id="hudGrade">9등급</div>
+          <div class="game-level-tag"><span id="hudLevel">1단계</span></div>
         </div>
 
         <div class="header-right">
           <!-- Digital OMR ink markers represent lives -->
-          <div class="lives-container" id="hud-lives" style="display: none;"></div>
-          <button id="btn-game-pause" class="btn-pause">⏸</button>
+          <div class="lives-container" id="hudLives" style="display: none;"></div>
+          <button id="btnGamePause" class="btn-pause">⏸</button>
         </div>
       </header>
 
       <!-- Question Sequence Bar (Used for Special Characters) -->
-      <div id="question-container" class="question-container">
+      <div id="questionContainer" class="question-container">
         <span class="question-title">문항 순서:</span>
-        <div id="question-sequence" class="question-sequence"></div>
+        <div id="questionSequence" class="question-sequence"></div>
       </div>
 
       <!-- Main Game Board Area -->
@@ -106,95 +105,120 @@
         <div class="omr-pattern"></div>
 
         <!-- Center Grid Container -->
-        <div id="grid-container" class="grid-board">
+        <div id="gridContainer" class="grid-board">
           <!-- 25 Tiles are pooled here -->
         </div>
 
         <!-- Big Countdown Overlay -->
-        <div id="countdown-overlay" class="countdown-overlay"><span>3</span></div>
+        <div id="countdownOverlay" class="countdown-overlay"><span>3</span></div>
       </div>
 
       <!-- Footer Timer & Instructions -->
       <footer class="game-footer">
         <div class="target-indicator">
-          다음 숫자: <span id="hud-target-number" class="target-value">-</span>
+          다음 숫자: <span id="hudTargetNumber" class="target-value">-</span>
         </div>
 
         <div class="timer-wrapper">
           <div class="timer-labels">
-            <span id="hud-mode" class="mode-label">일반 모드</span>
-            <span id="hud-timer-text" class="timer-text">3.000s</span>
+            <span id="hudMode" class="mode-label">일반 모드</span>
+            <span id="hudTimerText" class="timer-text">3.000s</span>
           </div>
           <div class="timer-track">
-            <div id="timer-bar" class="timer-fill"></div>
+            <div id="timerBar" class="timer-fill"></div>
           </div>
         </div>
       </footer>
     </section>
 
     <!-- 4. PAUSE MODAL -->
-    <div id="modal-pause" class="modal-overlay">
+    <div id="modalPause" class="modal-overlay">
       <div class="modal-content">
         <h3 class="modal-title">시험 일시 정지</h3>
         <p class="modal-description">잠시 호흡을 가다듬고 진행하세요.</p>
         <div class="modal-buttons">
-          <button id="btn-resume" class="btn btn-primary">시험 재개</button>
-          <button id="btn-pause-quit" class="btn btn-secondary">포기하고 메인으로</button>
+          <button id="btnResume" class="btn btn-primary">시험 재개</button>
+          <button id="btnPauseQuit" class="btn btn-secondary">포기하고 메인으로</button>
         </div>
       </div>
     </div>
 
     <!-- 5. GAME OVER MODAL -->
-    <div id="modal-gameover" class="modal-overlay">
+    <div id="modalGameOver" class="modal-overlay">
       <div class="modal-content">
         <div class="alert-icon wrong">❌</div>
-        <h3 class="modal-title alert-text-wrong">학업 성취도 미달</h3>
-        <p class="modal-description">제한 시간이 초과되었거나 오답을 마킹했습니다.</p>
+        <h3 class="modal-title alert-text-wrong">실패</h3>
+        <p class="modal-description">오답입니다.</p>
 
         <div class="result-stats">
           <div class="result-row">
             <span>최종 등급</span>
-            <span id="end-grade" class="result-val highlight">9등급</span>
+            <span id="endGrade" class="result-val highlight">9등급</span>
           </div>
           <div class="result-row">
             <span>도달 레벨</span>
-            <span id="end-level" class="result-val">Level 1</span>
+            <span id="endLevel" class="result-val">Level 1</span>
           </div>
         </div>
 
         <div class="modal-buttons">
-          <button id="btn-retry" class="btn btn-primary">재도전 (Retry)</button>
-          <button id="btn-gameover-home" class="btn btn-secondary">메인으로</button>
+          <button id="btnRetry" class="btn btn-primary">재도전 (Retry)</button>
+          <button id="btnGameOverHome" class="btn btn-secondary">메인으로</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5.5 STAGE CLEAR SUCCESS MODAL -->
+    <div id="modalSuccess" class="modal-overlay">
+      <div class="modal-content">
+        <div class="alert-icon success">✅</div>
+        <h3 class="modal-title alert-text-success">통과!</h3>
+        <p class="modal-description" id="successDesc">제한시간 안에 모든 문항을 마킹했습니다.</p>
+
+        <div class="result-stats">
+          <div class="result-row">
+            <span>클리어 시간</span>
+            <span id="successClearTime" class="result-val highlight">-</span>
+          </div>
+          <div class="result-row">
+            <span>최고 기록</span>
+            <span id="successBestTime" class="result-val">-</span>
+          </div>
+        </div>
+
+        <div class="modal-buttons">
+          <button id="btnSuccessNext" class="btn btn-primary">다음 단계</button>
+          <button id="btnSuccessHome" class="btn btn-secondary">메인으로</button>
         </div>
       </div>
     </div>
 
     <!-- 6. ALL CLEAR MODAL -->
-    <div id="modal-allclear" class="modal-overlay">
+    <div id="modalAllClear" class="modal-overlay">
       <div class="modal-content allclear-glow">
         <div class="alert-icon success">🎓</div>
         <h3 class="modal-title text-rainbow">수능 만점 (ALL CLEAR)</h3>
-        <p class="modal-description">축하합니다! 1등급을 돌파하고 전 과목 만점을 기록했습니다!</p>
+        <p class="modal-description">축하합니다! 1등급 최종 시험을 통과하여 감독관으로 임명되었습니다!</p>
 
         <div class="result-stats">
           <div class="result-row">
-            <span>최종 결과</span>
-            <span class="result-val highlight">수능 수석 만점자</span>
+            <span>최종 신분</span>
+            <span class="result-val highlight grade-0">수능 출제 감독관</span>
           </div>
           <div class="result-row">
             <span>클리어 스테이지</span>
-            <span class="result-val">81 / 81</span>
+            <span id="allClearStagesCount" class="result-val">90 / 90</span>
           </div>
         </div>
 
         <div class="modal-buttons">
-          <button id="btn-allclear-home" class="btn btn-primary">수험표 종료</button>
+          <button id="btnAllClearHome" class="btn btn-primary">수험표 종료</button>
         </div>
       </div>
     </div>
 
     <!-- 7. SETTINGS MODAL -->
-    <div id="modal-settings" class="modal-overlay">
+    <div id="modalSettings" class="modal-overlay">
       <div class="modal-content">
         <h3 class="modal-title">시험장 환경 설정</h3>
 
@@ -205,7 +229,7 @@
               <span class="setting-desc">시험장 집중을 돕는 로파이 아르페지오</span>
             </div>
             <label class="switch">
-              <input type="checkbox" id="toggle-bgm" checked>
+              <input type="checkbox" id="toggleBgm" checked>
               <span class="slider"></span>
               </< /label>
           </div>
@@ -216,22 +240,47 @@
               <span class="setting-desc">타일 터치 및 채점 알림음</span>
             </div>
             <label class="switch">
-              <input type="checkbox" id="toggle-sfx" checked>
+              <input type="checkbox" id="toggleSfx" checked>
               <span class="slider"></span>
             </label>
           </div>
         </div>
 
         <div class="modal-buttons">
-          <button id="btn-settings-close" class="btn btn-primary">설정 저장</button>
+          <button id="btnSettingsClose" class="btn btn-primary">설정 저장</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. QUIT CONFIRM MODAL -->
+    <div id="modalQuitConfirm" class="modal-overlay">
+      <div class="modal-content">
+        <h3 class="modal-title">게임 종료</h3>
+        <p class="modal-description">게임을 종료하시겠습니까?</p>
+        <div class="modal-buttons">
+          <button id="btnQuitYes" class="btn btn-primary">종료</button>
+          <button id="btnQuitNo" class="btn btn-secondary">취소</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. QUIT WARNING MODAL -->
+    <div id="modalQuitWarn" class="modal-overlay">
+      <div class="modal-content">
+        <div class="alert-icon wrong" style="font-size: 2.2rem; margin-bottom: 12px;">⚠️</div>
+        <h3 class="modal-title">종료 안내</h3>
+        <p class="modal-description" style="line-height: 1.5; font-size: 0.9rem;">웹 브라우저 보안 정책에 의해 자동으로 창을 닫을 수
+          없습니다.<br>직접 브라우저 탭을 닫아주세요.</p>
+        <div class="modal-buttons">
+          <button id="btnQuitWarnOk" class="btn btn-primary">확인</button>
         </div>
       </div>
     </div>
 
     <!-- Screen overlays for promotion/notifications -->
-    <div id="promotion-banner" class="promotion-banner">
+    <div id="promotionBanner" class="promotion-banner">
       <div class="banner-badge">등급 상승!</div>
-      <div id="promotion-text" class="banner-title">8등급 승급 달성</div>
+      <div id="promotionText" class="banner-title">8등급 승급 달성</div>
     </div>
 
   </div>

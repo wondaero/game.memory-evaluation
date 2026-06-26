@@ -264,8 +264,10 @@ const SUBJECTS = {
 let STAGE_DATA = [];
 let currentSubject = 'korean';
 let clearedLevels = { korean: [], math: [], english: [], second: [] };
+let personalBests = { korean: {}, math: {}, english: {}, second: {} };
 let activeCountdownTimer = null;
 let currentStageIndex = 0;
+let nextStageIndexToLoad = null;
 let engine = null;
 
 // Saves a cleared level to state and localStorage
@@ -278,81 +280,84 @@ function saveClearedLevel(sub, lvl) {
 
 // Calculates best grade based on cleared test levels
 function getBestGrade(sub) {
-  // DEV MODE: Force best grade to 1 for all subjects for testing
-  return 1;
+  if (!clearedLevels[sub]) return 9;
 
-  /*
-  let bestGrade = 9;
-  for (let grade = 9; grade >= 1; grade--) {
-    const gradeLevels = STAGE_DATA.filter(s => s.grade === grade);
-    const testLevel = gradeLevels.find(s => s.test);
-    if (testLevel && clearedLevels[sub].includes(testLevel.level)) {
-      bestGrade = Math.max(1, grade - 1);
-    }
+  // If they cleared Level 90 (1등급 최종 시험), they are promoted to 감독관 (Grade 0)
+  if (clearedLevels[sub].includes(90)) {
+    return 0; // 감독관
   }
-  return bestGrade;
-  */
+  if (clearedLevels[sub].includes(80)) return 1; // 1등급
+  if (clearedLevels[sub].includes(70)) return 2; // 2등급
+  if (clearedLevels[sub].includes(60)) return 3; // 3등급
+  if (clearedLevels[sub].includes(50)) return 4; // 4등급
+  if (clearedLevels[sub].includes(40)) return 5; // 5등급
+  if (clearedLevels[sub].includes(30)) return 6; // 6등급
+  if (clearedLevels[sub].includes(20)) return 7; // 7등급
+  if (clearedLevels[sub].includes(10)) return 8; // 8등급
+
+  return 9; // Default starting grade
 }
 
 // Determines if a specific level is unlocked for the subject
 function isLevelUnlocked(sub, lvl) {
-  // DEV MODE: Force unlock all stages for testing
-  return true;
-
-  /*
-  const config = STAGE_DATA[lvl - 1];
-  if (!config) return false;
-
-  if (config.type === 'mock_exam') return true;
-
-  const grade = config.grade;
-  const isTest = config.test;
-  const gradeLevels = STAGE_DATA.filter(s => s.grade === grade && s.type !== 'mock_exam');
-  const normalLevels = gradeLevels.filter(s => !s.test);
-
-  if (grade === 9) {
-    if (!isTest) return true;
-    return normalLevels.every(s => clearedLevels[sub].includes(s.level));
+  const bestGrade = getBestGrade(sub);
+  if (bestGrade === 0) {
+    return true; // Supervisor has everything unlocked
   }
 
-  const prevGrade = grade + 1;
-  const prevGradeLevels = STAGE_DATA.filter(s => s.grade === prevGrade && s.type !== 'mock_exam');
-  const prevTestLevel = prevGradeLevels.find(s => s.test);
-
-  if (!prevTestLevel || !clearedLevels[sub].includes(prevTestLevel.level)) {
-    return false;
+  // DEV MODE: Force unlock stages up to level 84 (Grade 1 Stage 4) for easy testing
+  if (lvl <= 84) {
+    return true;
   }
 
-  if (!isTest) return true;
-  return normalLevels.every(s => clearedLevels[sub].includes(s.level));
-  */
+  const levelGrade = 10 - Math.ceil(lvl / 10);
+
+  // If player's grade is better than the level's grade
+  if (bestGrade < levelGrade) {
+    return true;
+  }
+
+  // If player is currently working on this grade
+  if (bestGrade === levelGrade) {
+    // First level of the grade is always unlocked
+    if ((lvl - 1) % 10 === 0) {
+      return true;
+    }
+    // Other levels require the previous level to be cleared
+    return clearedLevels[sub] && clearedLevels[sub].includes(lvl - 1);
+  }
+
+  return false;
 }
 
 // Grab DOM References
 const screens = {
-  home: document.getElementById('screen-home'),
-  stages: document.getElementById('screen-stages'),
-  game: document.getElementById('screen-game')
+  home: document.getElementById('screenHome'),
+  stages: document.getElementById('screenStages'),
+  game: document.getElementById('screenGame')
 };
 
 const modals = {
-  pause: document.getElementById('modal-pause'),
-  gameover: document.getElementById('modal-gameover'),
-  allclear: document.getElementById('modal-allclear'),
-  settings: document.getElementById('modal-settings')
+  pause: document.getElementById('modalPause'),
+  gameover: document.getElementById('modalGameOver'),
+  success: document.getElementById('modalSuccess'),
+  allclear: document.getElementById('modalAllClear'),
+  settings: document.getElementById('modalSettings'),
+  quitConfirm: document.getElementById('modalQuitConfirm'),
+  quitWarn: document.getElementById('modalQuitWarn')
 };
 
 const hud = {
-  grade: document.getElementById('hud-grade'),
-  level: document.getElementById('hud-level'),
-  lives: document.getElementById('hud-lives'),
-  targetNumber: document.getElementById('hud-target-number'),
-  mode: document.getElementById('hud-mode'),
-  timerText: document.getElementById('hud-timer-text'),
-  timerBar: document.getElementById('timer-bar')
+  grade: document.getElementById('hudGrade'),
+  level: document.getElementById('hudLevel'),
+  lives: document.getElementById('hudLives'),
+  targetNumber: document.getElementById('hudTargetNumber'),
+  mode: document.getElementById('hudMode'),
+  timerText: document.getElementById('hudTimerText'),
+  timerBar: document.getElementById('timerBar')
 };
 
-const gridContainer = document.getElementById('grid-container');
+const gridContainer = document.getElementById('gridContainer');
 
 // Load stages from stages.json or generate fallback
 async function loadStages() {
@@ -421,6 +426,16 @@ function loadClearedLevels() {
     } catch (e) {
       clearedLevels[sub] = [];
     }
+
+    try {
+      const storedPB = localStorage.getItem(`csat_record_${sub}`);
+      personalBests[sub] = storedPB ? JSON.parse(storedPB) : {};
+      if (typeof personalBests[sub] !== 'object' || personalBests[sub] === null) {
+        personalBests[sub] = {};
+      }
+    } catch (e) {
+      personalBests[sub] = {};
+    }
   });
 }
 
@@ -437,6 +452,8 @@ function changeScreen(screenName) {
   });
 }
 
+let isProgrammaticNavigation = false;
+
 // Intercept browser back navigation (SPA Routing)
 function navigateTo(screenName) {
   if (screenName === 'stages') {
@@ -447,8 +464,10 @@ function navigateTo(screenName) {
     changeScreen('game');
   } else if (screenName === 'home') {
     if (screens.game.classList.contains('active')) {
+      isProgrammaticNavigation = true;
       history.go(-2);
     } else if (screens.stages.classList.contains('active')) {
+      isProgrammaticNavigation = true;
       history.back();
     } else {
       changeScreen('home');
@@ -459,8 +478,12 @@ function navigateTo(screenName) {
 // Global popstate history listener to support browser back transitions
 window.addEventListener('popstate', (event) => {
   const state = event.state;
-  if (state && state.screen) {
-    if (state.screen === 'stages') {
+
+  // If this popstate was triggered programmatically (e.g. clicking Home/Back button inside app)
+  if (isProgrammaticNavigation) {
+    isProgrammaticNavigation = false;
+
+    if (state && state.screen === 'stages') {
       if (screens.game.classList.contains('active')) {
         if (engine) engine.stopTimer();
         audio.stopBgm();
@@ -472,18 +495,45 @@ window.addEventListener('popstate', (event) => {
       }
       buildStageSelector();
       changeScreen('stages');
-    } else if (state.screen === 'game') {
+    } else if (state && state.screen === 'game') {
       changeScreen('game');
+    } else {
+      if (screens.game.classList.contains('active') || screens.stages.classList.contains('active')) {
+        if (engine) engine.stopTimer();
+        audio.stopBgm();
+        if (activeCountdownTimer) {
+          clearInterval(activeCountdownTimer);
+          activeCountdownTimer = null;
+        }
+        closeAllModals();
+      }
+      changeScreen('home');
     }
+    return;
+  }
+
+  // If the user triggers browser Back gesture / button on the Active Game Screen
+  if (screens.game.classList.contains('active')) {
+    // Intercept: push the state back to keep viewport on game screen
+    history.pushState({ screen: 'game' }, '');
+
+    // Pause the game (exactly like clicking the HUD pause button)
+    if (engine && (engine.state === 'memorize' || engine.state === 'input')) {
+      audio.playClick();
+      engine.pause();
+      audio.stopBgm();
+      showModal('pause');
+    }
+    return;
+  }
+
+  // Normal back transition behavior for non-game screens
+  if (state && state.screen === 'stages') {
+    buildStageSelector();
+    changeScreen('stages');
   } else {
     // Back to home screen
-    if (screens.game.classList.contains('active') || screens.stages.classList.contains('active')) {
-      if (engine) engine.stopTimer();
-      audio.stopBgm();
-      if (activeCountdownTimer) {
-        clearInterval(activeCountdownTimer);
-        activeCountdownTimer = null;
-      }
+    if (screens.stages.classList.contains('active')) {
       closeAllModals();
     }
     changeScreen('home');
@@ -519,11 +569,16 @@ function updateHomeBestText() {
   Object.keys(keys).forEach(sub => {
     const bestGrade = getBestGrade(sub);
 
-    const btn = document.getElementById(`btn-subject-${sub}`);
+    const subId = `btnSubject${sub.charAt(0).toUpperCase() + sub.slice(1)}`;
+    const btn = document.getElementById(subId);
     if (btn) {
       const badge = btn.querySelector('.subject-badge');
       if (badge) {
-        badge.textContent = `${bestGrade}등급`;
+        if (bestGrade === 0) {
+          badge.textContent = `감독관`;
+        } else {
+          badge.textContent = `${bestGrade}등급`;
+        }
         badge.className = 'subject-badge';
         badge.classList.add(`grade-${bestGrade}`);
       }
@@ -550,8 +605,8 @@ function updateHudLives() {
 
 function showPromotionToast(text) {
   audio.playPromotion();
-  const banner = document.getElementById('promotion-banner');
-  const bannerText = document.getElementById('promotion-text');
+  const banner = document.getElementById('promotionBanner');
+  const bannerText = document.getElementById('promotionText');
 
   bannerText.textContent = text;
   banner.classList.add('show');
@@ -563,7 +618,7 @@ function showPromotionToast(text) {
 
 // Builds the stage selections window dynamically based on the current subject
 function buildStageSelector() {
-  const container = document.getElementById('stages-container');
+  const container = document.getElementById('stagesContainer');
   container.innerHTML = '';
 
   // 1. Render Mock Exam (모의고사) Group at the very top
@@ -585,14 +640,21 @@ function buildStageSelector() {
       const btn = document.createElement('div');
       btn.className = 'btn-level unlocked'; // Always unlocked for practice
 
-      const cleared = clearedLevels[currentSubject].includes(lvl);
+      const cleared = getBestGrade(currentSubject) === 0 || clearedLevels[currentSubject].includes(lvl);
       if (cleared) {
         btn.classList.add('cleared');
       }
 
-      btn.innerHTML = `<span class="lvl-time-large">${config.showTime}s</span><span class="lvl-num-small">${idx + 1}</span>`;
+      const bestTime = personalBests[currentSubject][lvl];
+      const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">⚡️ ${bestTime.toFixed(3)}s</span>` : '';
 
-      btn.addEventListener('pointerdown', () => {
+      btn.innerHTML = `
+        <span class="lvl-time-large">${config.showTime}s</span>
+        <span class="lvl-num-small">${idx + 1}</span>
+        ${bestTimeText}
+      `;
+
+      btn.addEventListener('click', () => {
         audio.playClick();
         currentStageIndex = lvl - 1;
         navigateTo('game');
@@ -632,18 +694,26 @@ function buildStageSelector() {
       const btn = document.createElement('div');
       btn.className = 'btn-level';
 
+      const levelGrade = config.grade;
+      const bestGrade = getBestGrade(currentSubject);
       const unlocked = isLevelUnlocked(currentSubject, lvl);
-      const cleared = clearedLevels[currentSubject].includes(lvl);
+      const cleared = bestGrade === 0 || bestGrade < levelGrade || clearedLevels[currentSubject].includes(lvl);
 
       if (unlocked) {
         btn.classList.add('unlocked');
         if (cleared) {
           btn.classList.add('cleared');
         }
-        btn.innerHTML = `<span class="lvl-time-large">${config.showTime}s</span><span class="lvl-num-small">${displayStageNum}</span>`;
+        const bestTime = personalBests[currentSubject][lvl];
+        const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">⚡️ ${bestTime.toFixed(3)}s</span>` : '';
+        btn.innerHTML = `
+          <span class="lvl-time-large">${config.showTime}s</span>
+          <span class="lvl-num-small">${displayStageNum}</span>
+          ${bestTimeText}
+        `;
 
         // Touch select to play
-        btn.addEventListener('pointerdown', () => {
+        btn.addEventListener('click', () => {
           audio.playClick();
           currentStageIndex = lvl - 1;
           navigateTo('game');
@@ -667,16 +737,19 @@ function buildStageSelector() {
       testBtn.className = 'btn-test-action';
 
       const testUnlocked = isLevelUnlocked(currentSubject, testLvl);
-      const testCleared = clearedLevels[currentSubject].includes(testLvl);
+      const bestGrade = getBestGrade(currentSubject);
+      const testCleared = bestGrade === 0 || bestGrade < testConfig.grade || clearedLevels[currentSubject].includes(testLvl);
 
       if (testUnlocked) {
         testBtn.classList.add('unlocked');
         if (testCleared) {
           testBtn.classList.add('cleared');
         }
-        testBtn.innerHTML = `<span class="test-title">시험</span><span class="test-time">제한시간 ${testConfig.showTime}s</span>`;
+        const testBest = personalBests[currentSubject][testLvl];
+        const testBestText = testBest !== undefined ? ` <span class="test-best">⚡️ 기록: ${testBest.toFixed(3)}s</span>` : '';
+        testBtn.innerHTML = `<span class="test-title">시험</span><span class="test-time">제한시간 ${testConfig.showTime}s${testBestText}</span>`;
 
-        testBtn.addEventListener('pointerdown', () => {
+        testBtn.addEventListener('click', () => {
           audio.playClick();
           currentStageIndex = testLvl - 1;
           navigateTo('game');
@@ -697,14 +770,14 @@ function buildStageSelector() {
 // 4. Game Cycle Operations
 // --------------------------------------------------------------------------
 function updateQuestionSequence() {
-  const container = document.getElementById('question-container');
-  const sequenceDiv = document.getElementById('question-sequence');
+  const container = document.getElementById('questionContainer');
+  const sequenceDiv = document.getElementById('questionSequence');
   if (!container || !sequenceDiv) return;
 
   if (currentSubject === 'second' && engine && engine.targetSequence && engine.targetSequence.length > 0) {
     container.style.display = 'flex';
     sequenceDiv.innerHTML = '';
-    
+
     engine.targetSequence.forEach((val, idx) => {
       // Add arrow separator before item (except first)
       if (idx > 0) {
@@ -713,14 +786,14 @@ function updateQuestionSequence() {
         arrow.textContent = '▶';
         sequenceDiv.appendChild(arrow);
       }
-      
+
       const item = document.createElement('div');
       item.className = 'question-item';
       item.textContent = val;
-      
+
       // Determine state of the item
       const nextTargetIdx = engine.targetSequence.indexOf(engine.currentTargetValue);
-      
+
       if (idx < nextTargetIdx || nextTargetIdx === -1) {
         // Already cleared
         item.classList.add('cleared');
@@ -728,7 +801,7 @@ function updateQuestionSequence() {
         // Current target
         item.classList.add('active');
       }
-      
+
       sequenceDiv.appendChild(item);
     });
   } else {
@@ -782,7 +855,7 @@ function loadAndStartStage(stageIndex) {
   updateHudLives();
 
   // Display countdown timer overlay before triggering engine rAF timer
-  const overlay = document.getElementById('countdown-overlay');
+  const overlay = document.getElementById('countdownOverlay');
   const overlayNumber = overlay.querySelector('span') || overlay; // Animate inner span text
   overlay.classList.add('show');
 
@@ -867,36 +940,76 @@ document.addEventListener('DOMContentLoaded', async () => {
       updateHudLives();
     },
 
-    onStageClear: (config) => {
+    onStageClear: (config, clearTimeSec) => {
       audio.playSuccess();
 
       saveClearedLevel(currentSubject, config.level);
       updateHomeBestText();
 
+      // Check and save personal best record
+      let isNewRecord = false;
+      const lvl = config.level;
+      const prevBest = personalBests[currentSubject][lvl];
+      if (prevBest === undefined || clearTimeSec < prevBest) {
+        personalBests[currentSubject][lvl] = clearTimeSec;
+        localStorage.setItem(`csat_record_${currentSubject}`, JSON.stringify(personalBests[currentSubject]));
+        isNewRecord = true;
+      }
+
+      // Update HUD to show clear time during the success state transition
+      hud.targetNumber.textContent = isNewRecord ? '신기록!' : '통과!';
+      hud.timerText.textContent = isNewRecord ? `👑 ${clearTimeSec.toFixed(3)}s` : `${clearTimeSec.toFixed(3)}s`;
+
+      if (config.test && config.grade === 1) {
+        // Level 90: All Clear!
+        audio.stopBgm();
+        audio.playPromotion();
+        const stagesCountEl = document.getElementById('allClearStagesCount');
+        if (stagesCountEl) {
+          stagesCountEl.textContent = `${STAGE_DATA.length} / ${STAGE_DATA.length}`;
+        }
+        const descriptionEl = document.querySelector('#modalAllClear .modal-description');
+        if (descriptionEl) {
+          descriptionEl.innerHTML = `축하합니다! 1등급 최종 시험을 통과하여 감독관으로 임명되었습니다!<br><br>최종 시험 기록: <strong>${clearTimeSec.toFixed(3)}s</strong>${isNewRecord ? ' <span style="color: var(--color-accent);">👑 신기록!</span>' : ''}`;
+        }
+        showModal('allclear');
+        return;
+      }
+
+      // Normal stage or promotional test (level 1-89)
       if (config.test) {
         const promotedGrade = config.grade - 1;
         if (promotedGrade >= 1) {
           showPromotionToast(`${promotedGrade}등급 승급 달성!`);
-        } else {
-          audio.stopBgm();
-          audio.playPromotion();
-          showModal('allclear');
-          return;
         }
-
-        setTimeout(() => {
-          history.back();
-        }, 1200);
-      } else {
-        const nextLevelNum = config.level + 1;
-        setTimeout(() => {
-          if (nextLevelNum <= STAGE_DATA.length && isLevelUnlocked(currentSubject, nextLevelNum)) {
-            loadAndStartStage(nextLevelNum - 1);
-          } else {
-            history.back();
-          }
-        }, 1200);
       }
+
+      // Populate Success Modal Data
+      document.getElementById('successClearTime').textContent = `${clearTimeSec.toFixed(3)}s`;
+      const bestTime = personalBests[currentSubject][lvl];
+      document.getElementById('successBestTime').textContent = `${bestTime.toFixed(3)}s`;
+
+      const descEl = document.getElementById('successDesc');
+      if (descEl) {
+        descEl.innerHTML = isNewRecord
+          ? '👑 <strong style="color: var(--color-accent);">개인 최고 기록을 경신했습니다!</strong>'
+          : '제한시간 안에 모든 문항을 마킹했습니다.';
+      }
+
+      // Configure next stage index to load
+      const nextLevelNum = config.level + 1;
+      const nextBtn = document.getElementById('btnSuccessNext');
+      if (nextLevelNum <= STAGE_DATA.length) {
+        nextBtn.style.display = 'block';
+        nextStageIndexToLoad = nextLevelNum - 1;
+      } else {
+        nextBtn.style.display = 'none';
+      }
+
+      // Show the Success Modal with a short delay to let the user see the board
+      setTimeout(() => {
+        showModal('success');
+      }, 800);
     },
 
     onTimeout: () => {
@@ -927,10 +1040,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       const innerStageNum = ((finalStageNum - 1) % 10) + 1;
       const stageText = innerStageNum === 10 ? '최종 시험' : `${innerStageNum}단계`;
 
-      const endGradeEl = document.getElementById('end-grade');
+      const endGradeEl = document.getElementById('endGrade');
       endGradeEl.textContent = `${finalGrade}등급`;
       endGradeEl.className = `result-val highlight grade-${finalGrade}`;
-      document.getElementById('end-level').textContent = stageText;
+      document.getElementById('endLevel').textContent = stageText;
 
       showModal('gameover');
     },
@@ -938,6 +1051,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     onAllClear: () => {
       audio.stopBgm();
       audio.playPromotion();
+      const stagesCountEl = document.getElementById('allClearStagesCount');
+      if (stagesCountEl) {
+        stagesCountEl.textContent = `${STAGE_DATA.length} / ${STAGE_DATA.length}`;
+      }
       showModal('allclear');
     }
   });
@@ -948,16 +1065,25 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Subject Area button click bindings
   const subjectButtons = ['korean', 'math', 'english', 'second'];
   subjectButtons.forEach(sub => {
-    document.getElementById(`btn-subject-${sub}`).addEventListener('pointerdown', () => {
+    const subId = `btnSubject${sub.charAt(0).toUpperCase() + sub.slice(1)}`;
+    document.getElementById(subId).addEventListener('click', () => {
       audio.playClick();
       currentSubject = sub;
 
       // Update stages screen header dynamically
-      document.getElementById('stages-title').textContent = `${SUBJECTS[sub]} 모의고사 선택`;
+      document.getElementById('stagesTitle').textContent = `${SUBJECTS[sub]}`;
 
       // Update best record on stages screen
       const bestGrade = getBestGrade(sub);
-      document.getElementById('stages-best-record').textContent = `최고 기록: ${bestGrade}등급`;
+      const bestRecordEl = document.getElementById('stagesBestRecord');
+      if (bestGrade === 0) {
+        bestRecordEl.textContent = `감독관`;
+        bestRecordEl.classList.add('supervisor-master');
+      } else {
+        bestRecordEl.textContent = `${bestGrade}등급`;
+        bestRecordEl.classList.remove('supervisor-master');
+        bestRecordEl.classList.add(`grade-${bestGrade}`);
+      }
 
       buildStageSelector();
       navigateTo('stages');
@@ -965,31 +1091,46 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // Quit Game Action
-  document.getElementById('btn-quit').addEventListener('pointerdown', () => {
+  document.getElementById('btnQuit').addEventListener('click', () => {
     audio.playClick();
-    if (confirm('게임을 종료하시겠습니까?')) {
-      window.close();
-      setTimeout(() => {
-        alert('웹 브라우저 보안 정책에 의해 자동으로 창을 닫을 수 없습니다. 직접 브라우저 탭을 닫아주세요.');
-      }, 300);
-    }
+    showModal('quitConfirm');
+  });
+
+  // Quit Confirm Modal Button bindings
+  document.getElementById('btnQuitYes').addEventListener('click', () => {
+    audio.playClick();
+    closeAllModals();
+    window.close();
+    setTimeout(() => {
+      showModal('quitWarn');
+    }, 100);
+  });
+
+  document.getElementById('btnQuitNo').addEventListener('click', () => {
+    audio.playClick();
+    closeAllModals();
+  });
+
+  document.getElementById('btnQuitWarnOk').addEventListener('click', () => {
+    audio.playClick();
+    closeAllModals();
   });
 
   // Back from level selector
-  document.getElementById('btn-stages-back').addEventListener('pointerdown', () => {
+  document.getElementById('btnStagesBack').addEventListener('click', () => {
     audio.playClick();
     navigateTo('home');
   });
 
   // Game active control actions
-  document.getElementById('btn-game-pause').addEventListener('pointerdown', () => {
+  document.getElementById('btnGamePause').addEventListener('click', () => {
     audio.playClick();
     engine.pause();
     audio.stopBgm();
     showModal('pause');
   });
 
-  document.getElementById('btn-resume').addEventListener('pointerdown', () => {
+  document.getElementById('btnResume').addEventListener('click', () => {
     audio.playClick();
     closeAllModals();
     engine.resume();
@@ -997,47 +1138,61 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // Pause menu quit button
-  document.getElementById('btn-pause-quit').addEventListener('pointerdown', () => {
+  document.getElementById('btnPauseQuit').addEventListener('click', () => {
     audio.playClick();
     navigateTo('home');
   });
 
   // Retry level actions
-  document.getElementById('btn-retry').addEventListener('pointerdown', () => {
+  document.getElementById('btnRetry').addEventListener('click', () => {
     audio.playClick();
     closeAllModals();
     loadAndStartStage(currentStageIndex);
   });
 
-  document.getElementById('btn-gameover-home').addEventListener('pointerdown', () => {
+  document.getElementById('btnGameOverHome').addEventListener('click', () => {
     audio.playClick();
     closeAllModals();
     navigateTo('home');
   });
 
-  document.getElementById('btn-allclear-home').addEventListener('pointerdown', () => {
+  document.getElementById('btnSuccessNext').addEventListener('click', () => {
+    audio.playClick();
+    closeAllModals();
+    if (nextStageIndexToLoad !== null) {
+      loadAndStartStage(nextStageIndexToLoad);
+    }
+  });
+
+  document.getElementById('btnSuccessHome').addEventListener('click', () => {
+    audio.playClick();
+    closeAllModals();
+    navigateTo('home');
+  });
+
+  document.getElementById('btnAllClearHome').addEventListener('click', () => {
     audio.playClick();
     closeAllModals();
     navigateTo('home');
   });
 
   // Settings closure
-  document.getElementById('btn-settings-close').addEventListener('pointerdown', () => {
+  document.getElementById('btnSettingsClose').addEventListener('click', () => {
     audio.playClick();
     closeAllModals();
   });
 
-  document.getElementById('btn-settings').addEventListener('pointerdown', () => {
+  document.getElementById('btnSettings').addEventListener('click', () => {
     audio.playClick();
     showModal('settings');
   });
 
   // Audio switch triggers
-  document.getElementById('toggle-bgm').addEventListener('change', (e) => {
+  document.getElementById('toggleBgm').addEventListener('change', (e) => {
     audio.setBgmEnabled(e.target.checked);
   });
 
-  document.getElementById('toggle-sfx').addEventListener('change', (e) => {
+  document.getElementById('toggleSfx').addEventListener('change', (e) => {
     audio.setSfxEnabled(e.target.checked);
   });
 
@@ -1049,7 +1204,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }, { passive: false });
 
   // 6. Hide loading overlay
-  const loadingOverlay = document.getElementById('loading-overlay');
+  const loadingOverlay = document.getElementById('loadingOverlay');
   if (loadingOverlay) {
     loadingOverlay.classList.add('fade-out');
     setTimeout(() => {
