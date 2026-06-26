@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>수능 피지컬 타임어택 (CSAT Physical Time-Attack)</title>
+
+  <!-- Premium Fonts from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;700;900&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <!-- App Main Viewport -->
+  <div id="app-viewport">
+
+    <!-- 0. LOADING SCREEN OVERLAY -->
+    <div id="loading-overlay" class="loading-overlay">
+      <div class="loading-content">
+        <div class="spinner"></div>
+        <p class="loading-text">시험지 인쇄 중...</p>
+      </div>
+    </div>
+
+    <!-- 1. HOME SCREEN -->
+    <section id="screen-home" class="screen active">
+      <!-- Settings gear floating button -->
+      <button id="btn-settings" class="btn-settings-gear">⚙️</button>
+
+      <div class="logo-container">
+        <div class="badge-suneung">대학수학능력시험</div>
+        <h1 class="game-title">PHYSICAL<br><span class="highlight">TIME-ATTACK</span></h1>
+        <p class="game-subtitle">피지컬 등급컷 1등급 돌파 프로젝트</p>
+      </div>
+
+      <div class="menu-buttons">
+        <button id="btn-subject-korean" class="btn btn-subject" data-subject="korean">
+          <span class="subject-name">언어영역</span>
+          <span class="subject-badge grade-9">9등급</span>
+        </button>
+        <button id="btn-subject-math" class="btn btn-subject" data-subject="math">
+          <span class="subject-name">수리영역</span>
+          <span class="subject-badge grade-9">9등급</span>
+        </button>
+        <button id="btn-subject-english" class="btn btn-subject" data-subject="english">
+          <span class="subject-name">외국어영역</span>
+          <span class="subject-badge grade-9">9등급</span>
+        </button>
+        <button id="btn-subject-second" class="btn btn-subject" data-subject="second">
+          <span class="subject-name">제2외국어영역</span>
+          <span class="subject-badge grade-9">9등급</span>
+        </button>
+        <button id="btn-quit" class="btn btn-quit-action">종료</button>
+      </div>
+    </section>
+
+    <!-- 2. STAGES SCREEN -->
+    <section id="screen-stages" class="screen">
+      <header class="screen-header">
+        <button id="btn-stages-back" class="btn-back">←</button>
+        <div class="stages-header-title-wrapper">
+          <h2 id="stages-title">모의고사 선택</h2>
+          <div id="stages-best-record" class="stages-best-record">최고 기록: -</div>
+        </div>
+        <div style="width: 40px;"></div>
+      </header>
+
+      <div class="stages-scroll-container scrollable">
+        <!-- Stages Grid will be populated by JavaScript -->
+        <div id="stages-container"></div>
+      </div>
+    </section>
+
+    <!-- 3. GAME PLAY SCREEN -->
+    <section id="screen-game" class="screen">
+      <!-- Game Top Status Bar -->
+      <header class="game-header">
+        <div class="header-left">
+          <div class="game-grade-badge" id="hud-grade">9등급</div>
+          <div class="game-level-tag"><span id="hud-level">1단계</span></div>
+        </div>
+
+        <div class="header-right">
+          <!-- Digital OMR ink markers represent lives -->
+          <div class="lives-container" id="hud-lives" style="display: none;"></div>
+          <button id="btn-game-pause" class="btn-pause">⏸</button>
+        </div>
+      </header>
+
+      <!-- Question Sequence Bar (Used for Special Characters) -->
+      <div id="question-container" class="question-container">
+        <span class="question-title">문항 순서:</span>
+        <div id="question-sequence" class="question-sequence"></div>
+      </div>
+
+      <!-- Main Game Board Area -->
+      <div class="game-board-container">
+        <!-- OMR Paper Pattern Background -->
+        <div class="omr-pattern"></div>
+
+        <!-- Center Grid Container -->
+        <div id="grid-container" class="grid-board">
+          <!-- 25 Tiles are pooled here -->
+        </div>
+
+        <!-- Big Countdown Overlay -->
+        <div id="countdown-overlay" class="countdown-overlay"><span>3</span></div>
+      </div>
+
+      <!-- Footer Timer & Instructions -->
+      <footer class="game-footer">
+        <div class="target-indicator">
+          다음 숫자: <span id="hud-target-number" class="target-value">-</span>
+        </div>
+
+        <div class="timer-wrapper">
+          <div class="timer-labels">
+            <span id="hud-mode" class="mode-label">일반 모드</span>
+            <span id="hud-timer-text" class="timer-text">3.000s</span>
+          </div>
+          <div class="timer-track">
+            <div id="timer-bar" class="timer-fill"></div>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- 4. PAUSE MODAL -->
+    <div id="modal-pause" class="modal-overlay">
+      <div class="modal-content">
+        <h3 class="modal-title">시험 일시 정지</h3>
+        <p class="modal-description">잠시 호흡을 가다듬고 진행하세요.</p>
+        <div class="modal-buttons">
+          <button id="btn-resume" class="btn btn-primary">시험 재개</button>
+          <button id="btn-pause-quit" class="btn btn-secondary">포기하고 메인으로</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. GAME OVER MODAL -->
+    <div id="modal-gameover" class="modal-overlay">
+      <div class="modal-content">
+        <div class="alert-icon wrong">❌</div>
+        <h3 class="modal-title alert-text-wrong">학업 성취도 미달</h3>
+        <p class="modal-description">제한 시간이 초과되었거나 오답을 마킹했습니다.</p>
+
+        <div class="result-stats">
+          <div class="result-row">
+            <span>최종 등급</span>
+            <span id="end-grade" class="result-val highlight">9등급</span>
+          </div>
+          <div class="result-row">
+            <span>도달 레벨</span>
+            <span id="end-level" class="result-val">Level 1</span>
+          </div>
+        </div>
+
+        <div class="modal-buttons">
+          <button id="btn-retry" class="btn btn-primary">재도전 (Retry)</button>
+          <button id="btn-gameover-home" class="btn btn-secondary">메인으로</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. ALL CLEAR MODAL -->
+    <div id="modal-allclear" class="modal-overlay">
+      <div class="modal-content allclear-glow">
+        <div class="alert-icon success">🎓</div>
+        <h3 class="modal-title text-rainbow">수능 만점 (ALL CLEAR)</h3>
+        <p class="modal-description">축하합니다! 1등급을 돌파하고 전 과목 만점을 기록했습니다!</p>
+
+        <div class="result-stats">
+          <div class="result-row">
+            <span>최종 결과</span>
+            <span class="result-val highlight">수능 수석 만점자</span>
+          </div>
+          <div class="result-row">
+            <span>클리어 스테이지</span>
+            <span class="result-val">81 / 81</span>
+          </div>
+        </div>
+
+        <div class="modal-buttons">
+          <button id="btn-allclear-home" class="btn btn-primary">수험표 종료</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. SETTINGS MODAL -->
+    <div id="modal-settings" class="modal-overlay">
+      <div class="modal-content">
+        <h3 class="modal-title">시험장 환경 설정</h3>
+
+        <div class="setting-list">
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">백그라운드 음악 (BGM)</span>
+              <span class="setting-desc">시험장 집중을 돕는 로파이 아르페지오</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-bgm" checked>
+              <span class="slider"></span>
+              </< /label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-name">효과음 (SFX)</span>
+              <span class="setting-desc">타일 터치 및 채점 알림음</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-sfx" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-buttons">
+          <button id="btn-settings-close" class="btn btn-primary">설정 저장</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen overlays for promotion/notifications -->
+    <div id="promotion-banner" class="promotion-banner">
+      <div class="banner-badge">등급 상승!</div>
+      <div id="promotion-text" class="banner-title">8등급 승급 달성</div>
+    </div>
+
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script type="module" src="stages.js"></script>
+  <script type="module" src="game-engine.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>
