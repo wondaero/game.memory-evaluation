@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;700;900&family=Share+Tech+Mono&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;700;900&family=Share+Tech+Mono&family=Nanum+Pen+Script&family=Gaegu:wght@400;700&display=swap"
     rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
@@ -32,32 +32,34 @@
     <!-- 1. HOME SCREEN -->
     <section id="screenHome" class="screen active">
       <!-- Settings gear floating button -->
-      <button id="btnSettings" class="btn-settings-gear">⚙️</button>
+      <button id="btnSettings" class="btn-settings-gear">설정</button>
 
       <div class="logo-container">
-        <div class="badge-suneung">대학수학능력시험</div>
-        <h1 class="game-title">기억력<br><span class="highlight">평가 영역</span></h1>
-        <p class="game-subtitle">찰나를 암기하라</p>
+        <h1 class="game-title">대학수학능력시험</h1>
       </div>
 
       <div class="menu-buttons">
-        <button id="btnSubjectKorean" class="btn btn-subject" data-subject="korean">
+        <button id="btnSubjectKorean" class="btn btn-subject-chalk" data-subject="korean">
           <span class="subject-name">언어영역</span>
-          <span class="subject-badge grade-9">9등급</span>
+          <span class="subject-badge">9등급</span>
         </button>
-        <button id="btnSubjectMath" class="btn btn-subject" data-subject="math">
+        <button id="btnSubjectMath" class="btn btn-subject-chalk" data-subject="math">
           <span class="subject-name">수리영역</span>
-          <span class="subject-badge grade-9">9등급</span>
+          <span class="subject-badge">9등급</span>
         </button>
-        <button id="btnSubjectEnglish" class="btn btn-subject" data-subject="english">
+        <button id="btnSubjectEnglish" class="btn btn-subject-chalk" data-subject="english">
           <span class="subject-name">외국어영역</span>
-          <span class="subject-badge grade-9">9등급</span>
+          <span class="subject-badge">9등급</span>
         </button>
-        <button id="btnSubjectSecond" class="btn btn-subject" data-subject="second">
+        <button id="btnSubjectSecond" class="btn btn-subject-chalk" data-subject="second">
           <span class="subject-name">제2외국어영역</span>
-          <span class="subject-badge grade-9">9등급</span>
+          <span class="subject-badge">9등급</span>
         </button>
-        <button id="btnQuit" class="btn btn-quit-action">종료</button>
+        <button id="btnQuit" class="btn btn-quit-chalk">종료</button>
+      </div>
+      <div class="chalk-duty">
+        <span>당번</span>
+        <span>원대로</span>
       </div>
     </section>
 

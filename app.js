@@ -613,7 +613,7 @@ function updateHomeBestText() {
       const badge = btn.querySelector('.subject-badge');
       if (badge) {
         if (bestGrade === 0) {
-          badge.textContent = `감독관`;
+          badge.innerHTML = '<span class="chk-red">감</span><span class="chk-white">독</span><span class="chk-blue">관</span>';
         } else {
           badge.textContent = `${bestGrade}등급`;
         }
