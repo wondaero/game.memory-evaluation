@@ -43,7 +43,7 @@
 :root {
   /* 9등급 ~ 1등급 단색 고대비 배열 (Chalkboard style: custom grouped colors) */
   /* 789 흰색 */
-  --chk-white: rgba(255, 255, 255, 0.95);
+  --chk-white: #ffffffd9;
   --chk-blue: #80deea;
   --chk-red: #ff8a8a;
   --chk-yellow: #fff59d;
@@ -339,12 +339,12 @@ html {
   bottom: 0;
   display: inline-block;
   vertical-align: top;
-  background: url(style-rect1.svg) no-repeat center/100% 100%;
+  background: url(style-rect-white.svg) no-repeat center/100% 100%;
   /* transform: rotate(-4deg); */
 }
 
 .btn-primary {
-  color: #ffffffd9;
+  color: var(--chk-white);
   border: 0;
   background: 0;
 }
@@ -468,18 +468,45 @@ html {
   cursor: not-allowed;
 }
 
-.btn-level.cleared {
-  /* background: rgba(129, 199, 132, 0.05);
-  border-color: var(--color-success);
-  border-style: dashed;
-  color: var(--color-success); */
+/* Force level button text elements to stack on top of the post-it */
+.btn-level .lvl-num-small,
+.btn-level .lvl-time-large,
+.btn-level .lvl-best-time {
+  position: relative;
+  z-index: 2;
+  transition: color 0.2s ease;
 }
 
-.btn-level.cleared::before {
-  content: url(icon-check.svg);
+/* Post-it Sticker Style for Cleared Stages */
+.cleared-postit {
   position: absolute;
-  top: 2px;
-  left: 4px;
+  top: -8px;
+  left: -8px;
+  right: -8px;
+  bottom: -8px;
+  background: url('post-it.svg') no-repeat center;
+  background-size: 100% 100%;
+  transform: rotate(-5deg); /* organic rotation */
+  z-index: 1;
+  pointer-events: none; /* click-through to button */
+}
+
+/* Slightly different rotation for odd level indices to look natural and scattered */
+.btn-level:nth-child(odd) .cleared-postit {
+  transform: rotate(4deg);
+}
+
+/* Hide default white chalk outline box when cleared */
+.btn-level.cleared:after {
+  display: none;
+}
+
+/* Make text dark gray (charcoal pencil color) on yellow post-it notes for excellent contrast */
+.btn-level.cleared .lvl-num-small,
+.btn-level.cleared .lvl-time-large,
+.btn-level.cleared .lvl-best-time {
+  color: #2b3a42; /* charcoal pencil */
+  text-shadow: none;
 }
 
 /* Full-width final test button */
@@ -1057,7 +1084,7 @@ html {
   flex-direction: column;
   gap: 10px;
   align-items: center;
-  border-top: 1px solid #ffffffd9;
+  border-top: 1px solid var(--chk-white);
   padding-top: 20px;
 }
 
@@ -1415,7 +1442,7 @@ input:checked+.slider:before {
 .subject-badge.grade-7,
 .subject-badge.grade-8,
 .subject-badge.grade-9 {
-  color: #ffffffd9;
+  color: var(--chk-white);
 }
 
 .subject-badge.grade-0 {
@@ -1868,7 +1895,7 @@ input:checked+.slider:before {
   font-weight: 800;
   font-size: 2rem;
   letter-spacing: -0.01em;
-  color: #ffffffd9;
+  color: var(--chk-white);
 }
 
 .stages-best-record {

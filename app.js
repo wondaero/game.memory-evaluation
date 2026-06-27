@@ -684,12 +684,13 @@ function buildStageSelector() {
       }
 
       const bestTime = personalBests[currentSubject][lvl];
-      const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">⚡️ ${bestTime.toFixed(3)}s</span>` : '';
+      const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">${bestTime.toFixed(3)}s</span>` : '';
 
       btn.innerHTML = `
       <span class="lvl-num-small">${idx + 1}</span>
         <span class="lvl-time-large">${config.showTime}s</span>
         ${bestTimeText}
+        ${cleared ? '<div class="cleared-postit"></div>' : ''}
       `;
 
       btn.addEventListener('click', () => {
@@ -748,6 +749,7 @@ function buildStageSelector() {
         <span class="lvl-num-small">${displayStageNum}</span>
           <span class="lvl-time-large">${config.showTime}s</span>
           ${bestTimeText}
+          ${cleared ? '<div class="cleared-postit"></div>' : ''}
         `;
 
         // Touch select to play
