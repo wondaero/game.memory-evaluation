@@ -150,6 +150,7 @@ html {
   border-bottom-color: #f4f0e6;
   box-shadow: none;
   border-radius: 0;
+  overflow: unset;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -335,10 +336,28 @@ html {
   transform: scale(0.96);
 }
 
+.btn-style1 {
+  position: relative;
+}
+
+.btn-style1:after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: inline-block;
+  vertical-align: top;
+  background: url(style-rect1.svg) no-repeat center/100% 100%;
+}
+
 .btn-primary {
-  background: rgba(255, 255, 255, 0.08);
-  border: 2px solid rgba(255, 255, 255, 0.8);
-  color: white;
+  /* background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.8); */
+  color: #ffffffd9;
+  border: 0;
+  background: 0 url(style-rect1.svg) no-repeat cover;
 }
 
 .btn-primary:active {
@@ -1051,6 +1070,8 @@ html {
   flex-direction: column;
   gap: 10px;
   align-items: center;
+  border-top: 1px solid #ffffffd9;
+  padding-top: 20px;
 }
 
 .alert-icon {
