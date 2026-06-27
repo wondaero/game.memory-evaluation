@@ -2,13 +2,16 @@
 
 :root {
   /* 9등급 ~ 1등급 단색 고대비 배열 (Chalkboard style: custom grouped colors) */
-  --color-grade-9: rgba(255, 255, 255, 0.95); /* 6789 흰색 */
+  --color-grade-9: rgba(255, 255, 255, 0.95);
+  /* 6789 흰색 */
   --color-grade-8: rgba(255, 255, 255, 0.95);
   --color-grade-7: rgba(255, 255, 255, 0.95);
   --color-grade-6: rgba(255, 255, 255, 0.95);
-  --color-grade-5: #80deea;                   /* 345 파랑(하늘) -> 45 파랑(하늘) */
+  --color-grade-5: #80deea;
+  /* 345 파랑(하늘) -> 45 파랑(하늘) */
   --color-grade-4: #80deea;
-  --color-grade-3: #ff8a8a;                   /* 123 빨강(분홍) */
+  --color-grade-3: #ff8a8a;
+  /* 123 빨강(분홍) */
   --color-grade-2: #ff8a8a;
   --color-grade-1: #ff8a8a;
 
@@ -275,7 +278,6 @@ html {
   font-family: var(--font-chalk);
   transition: transform 0.1s ease, filter 0.2s ease, box-shadow 0.2s ease;
   position: relative;
-  overflow: hidden;
   max-width: 240px;
   text-shadow: 0 0 2px rgba(255, 255, 255, 0.4);
 }
@@ -923,7 +925,7 @@ html {
   left: 0;
   width: 100%;
   height: 100%;
-  background: #112e1c;
+  background: #f4f0e6; /* Soft warm beige classroom wall */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -940,6 +942,8 @@ html {
 }
 
 .modal-content {
+  position: relative;
+  margin-top: 50px; /* Space for the nail and rope above */
   background: #183e26;
   /* Chalkboard green slate */
   border: 6px solid #5a3821;
@@ -950,8 +954,24 @@ html {
   text-align: center;
   transform: translateY(20px);
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
   font-family: var(--font-chalk);
+}
+
+.modal-content::before {
+  content: '';
+  position: absolute;
+  top: -50px; /* Rope triangle height */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 50px;
+  /* SVG drawing of the rope triangle and the nail */
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='50' viewBox='0 0 100 50'><path d='M50,8 L10,48 M50,8 L90,48' stroke='%238d6e63' stroke-width='3' stroke-linecap='round' stroke-dasharray='1.5 2' fill='none'/><circle cx='50' cy='8' r='5' fill='%2378909c'/><circle cx='50' cy='8' r='2' fill='%2337474f'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+  z-index: -1; /* Draws behind the wood frame */
 }
 
 .modal-overlay.active .modal-content {
@@ -1286,11 +1306,13 @@ input:checked+.slider:before {
   box-shadow: 0 0 6px rgba(255, 255, 255, 0.5), inset 0 0 3px rgba(255, 255, 255, 0.3) !important;
 }
 
+.subject-name {
+  position: relative;
+}
+
 /* Subject Badges (Grades) */
 .subject-badge {
-  margin-left: 8px;
-  font-size: 0.85rem;
-  padding: 0 10px;
+  font-size: 1.2rem;
   border-radius: 4px;
   border: none !important;
   font-family: var(--font-display);
@@ -1312,8 +1334,8 @@ input:checked+.slider:before {
   vertical-align: top;
   position: absolute;
   bottom: -30px;
-  left: -12px;
-  transform: rotate(40deg);
+  left: -18px;
+  transform: rotate(40deg) scale(0.8);
 }
 
 /* Specific home page badge text/border colors */
@@ -1996,4 +2018,9 @@ input:checked+.slider:before {
   border: none !important;
   box-shadow: none !important;
   text-shadow: none !important;
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(100%, -100%) rotate(-25deg);
+  pointer-events: none;
 }
