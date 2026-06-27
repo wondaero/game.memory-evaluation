@@ -292,6 +292,7 @@ function saveClearedLevel(sub, lvl) {
 
 // Calculates best grade based on cleared test levels
 function getBestGrade(sub) {
+  if (sub === 'korean') return 8; // Temporary mock for testing
   if (!clearedLevels[sub] || STAGE_DATA.length === 0) return 9;
 
   // Find all test stages, sorted by grade ascending (Grade 1 first, Grade 9 last)
@@ -774,7 +775,7 @@ function buildStageSelector() {
     if (testConfig) {
       const testLvl = testConfig.level;
       const testBtn = document.createElement('div');
-      testBtn.className = 'btn-test-action';
+      testBtn.className = 'btn-test-action btn-style1';
 
       const testUnlocked = isLevelUnlocked(currentSubject, testLvl);
       const bestGrade = getBestGrade(currentSubject);
@@ -797,7 +798,7 @@ function buildStageSelector() {
         });
       } else {
         testBtn.classList.add('locked');
-        testBtn.innerHTML = '🔒 시험 (모든 문항 클리어 시 해금)';
+        testBtn.innerHTML = '🔒 시험';
       }
       section.appendChild(testBtn);
     }
