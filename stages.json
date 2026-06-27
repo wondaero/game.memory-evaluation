@@ -2,42 +2,63 @@
   {
     "type": "mock_exam",
     "stage": 1,
-    "exposureTime": "10s",
+    "exposureTime": "15s",
     "gridSize": 3,
     "version": 1
   },
   {
     "type": "mock_exam",
     "stage": 2,
-    "exposureTime": "10s",
+    "exposureTime": "15s",
     "gridSize": 4,
     "version": 2
   },
   {
     "type": "mock_exam",
     "stage": 3,
-    "exposureTime": "10s",
+    "exposureTime": "15s",
     "gridSize": 5,
     "version": 3
   },
   {
     "type": "mock_exam",
     "stage": 4,
-    "exposureTime": "9s",
+    "exposureTime": "12s",
     "gridSize": 3,
     "version": 1
   },
   {
     "type": "mock_exam",
     "stage": 5,
-    "exposureTime": "9s",
+    "exposureTime": "12s",
     "gridSize": 4,
     "version": 2
   },
   {
     "type": "mock_exam",
     "stage": 6,
-    "exposureTime": "9s",
+    "exposureTime": "12s",
+    "gridSize": 5,
+    "version": 3
+  },
+  {
+    "type": "mock_exam",
+    "stage": 7,
+    "exposureTime": "10s",
+    "gridSize": 3,
+    "version": 1
+  },
+  {
+    "type": "mock_exam",
+    "stage": 8,
+    "exposureTime": "10s",
+    "gridSize": 4,
+    "version": 2
+  },
+  {
+    "type": "mock_exam",
+    "stage": 9,
+    "exposureTime": "10s",
     "gridSize": 5,
     "version": 3
   },

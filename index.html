@@ -25,7 +25,7 @@
     <div id="loadingOverlay" class="loading-overlay">
       <div class="loading-content">
         <div class="spinner"></div>
-        <p class="loading-text">시험지 인쇄 중...</p>
+        <p class="loading-text">시험 준비중...</p>
       </div>
     </div>
 
@@ -36,8 +36,8 @@
 
       <div class="logo-container">
         <div class="badge-suneung">대학수학능력시험</div>
-        <h1 class="game-title">PHYSICAL<br><span class="highlight">TIME-ATTACK</span></h1>
-        <p class="game-subtitle">피지컬 등급컷 1등급 돌파 프로젝트</p>
+        <h1 class="game-title">기억력<br><span class="highlight">평가 영역</span></h1>
+        <p class="game-subtitle">찰나를 암기하라</p>
       </div>
 
       <div class="menu-buttons">
@@ -93,11 +93,8 @@
         </div>
       </header>
 
-      <!-- Question Sequence Bar (Used for Special Characters) -->
-      <div id="questionContainer" class="question-container">
-        <span class="question-title">문항 순서:</span>
-        <div id="questionSequence" class="question-sequence"></div>
-      </div>
+      <!-- Level Description Panel -->
+      <p id="gameDescription" class="game-description"></p>
 
       <!-- Main Game Board Area -->
       <div class="game-board-container">
@@ -138,7 +135,7 @@
         <p class="modal-description">잠시 호흡을 가다듬고 진행하세요.</p>
         <div class="modal-buttons">
           <button id="btnResume" class="btn btn-primary">시험 재개</button>
-          <button id="btnPauseQuit" class="btn btn-secondary">포기하고 메인으로</button>
+          <button id="btnPauseQuit" class="btn btn-secondary">포기하고 스테이지로</button>
         </div>
       </div>
     </div>
@@ -147,23 +144,23 @@
     <div id="modalGameOver" class="modal-overlay">
       <div class="modal-content">
         <div class="alert-icon wrong">❌</div>
-        <h3 class="modal-title alert-text-wrong">실패</h3>
+        <h3 class="modal-title alert-text-wrong">실패.</h3>
         <p class="modal-description">오답입니다.</p>
 
         <div class="result-stats">
           <div class="result-row">
-            <span>최종 등급</span>
+            <span>현재 등급</span>
             <span id="endGrade" class="result-val highlight">9등급</span>
           </div>
           <div class="result-row">
-            <span>도달 레벨</span>
-            <span id="endLevel" class="result-val">Level 1</span>
+            <span>현재 문항</span>
+            <span id="endLevel" class="result-val">1</span>
           </div>
         </div>
 
         <div class="modal-buttons">
           <button id="btnRetry" class="btn btn-primary">재도전 (Retry)</button>
-          <button id="btnGameOverHome" class="btn btn-secondary">메인으로</button>
+          <button id="btnGameOverHome" class="btn btn-secondary">스테이지로</button>
         </div>
       </div>
     </div>
@@ -188,7 +185,7 @@
 
         <div class="modal-buttons">
           <button id="btnSuccessNext" class="btn btn-primary">다음 단계</button>
-          <button id="btnSuccessHome" class="btn btn-secondary">메인으로</button>
+          <button id="btnSuccessHome" class="btn btn-secondary">스테이지로</button>
         </div>
       </div>
     </div>

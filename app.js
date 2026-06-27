@@ -266,9 +266,21 @@ let currentSubject = 'korean';
 let clearedLevels = { korean: [], math: [], english: [], second: [] };
 let personalBests = { korean: {}, math: {}, english: {}, second: {} };
 let activeCountdownTimer = null;
+let isCountdownPaused = false;
 let currentStageIndex = 0;
 let nextStageIndexToLoad = null;
 let engine = null;
+
+// Triggers device vibration haptic feedback
+function triggerVibration(pattern) {
+  if (navigator.vibrate) {
+    try {
+      navigator.vibrate(pattern);
+    } catch (e) {
+      console.warn('Vibration failed:', e);
+    }
+  }
+}
 
 // Saves a cleared level to state and localStorage
 function saveClearedLevel(sub, lvl) {
@@ -280,20 +292,19 @@ function saveClearedLevel(sub, lvl) {
 
 // Calculates best grade based on cleared test levels
 function getBestGrade(sub) {
-  if (!clearedLevels[sub]) return 9;
+  if (!clearedLevels[sub] || STAGE_DATA.length === 0) return 9;
 
-  // If they cleared Level 90 (1등급 최종 시험), they are promoted to 감독관 (Grade 0)
-  if (clearedLevels[sub].includes(90)) {
-    return 0; // 감독관
+  // Find all test stages, sorted by grade ascending (Grade 1 first, Grade 9 last)
+  const testStages = STAGE_DATA.filter(s => s.test && s.type !== 'mock_exam');
+  testStages.sort((a, b) => a.grade - b.grade);
+
+  for (let i = 0; i < testStages.length; i++) {
+    const ts = testStages[i];
+    if (clearedLevels[sub].includes(ts.level)) {
+      if (ts.grade === 1) return 0; // Cleared Grade 1 Test -> promoted to Supervisor (Grade 0)
+      return ts.grade - 1; // Cleared Grade N Test -> promoted to Grade N-1
+    }
   }
-  if (clearedLevels[sub].includes(80)) return 1; // 1등급
-  if (clearedLevels[sub].includes(70)) return 2; // 2등급
-  if (clearedLevels[sub].includes(60)) return 3; // 3등급
-  if (clearedLevels[sub].includes(50)) return 4; // 4등급
-  if (clearedLevels[sub].includes(40)) return 5; // 5등급
-  if (clearedLevels[sub].includes(30)) return 6; // 6등급
-  if (clearedLevels[sub].includes(20)) return 7; // 7등급
-  if (clearedLevels[sub].includes(10)) return 8; // 8등급
 
   return 9; // Default starting grade
 }
@@ -305,26 +316,31 @@ function isLevelUnlocked(sub, lvl) {
     return true; // Supervisor has everything unlocked
   }
 
-  // DEV MODE: Force unlock stages up to level 84 (Grade 1 Stage 4) for easy testing
-  if (lvl <= 84) {
+  const config = STAGE_DATA[lvl - 1];
+  if (!config) return false;
+
+  // Mock exams are always unlocked for practice
+  if (config.type === 'mock_exam') {
     return true;
   }
 
-  const levelGrade = 10 - Math.ceil(lvl / 10);
+  const levelGrade = config.grade;
 
-  // If player's grade is better than the level's grade
+  // If player's grade is better than the level's grade (lower number = better grade, e.g. 8 < 9)
   if (bestGrade < levelGrade) {
     return true;
   }
 
   // If player is currently working on this grade
   if (bestGrade === levelGrade) {
-    // First level of the grade is always unlocked
-    if ((lvl - 1) % 10 === 0) {
+    // If it's a normal stage, all 9 normal stages of the grade are unlocked by default
+    if (!config.test) {
       return true;
     }
-    // Other levels require the previous level to be cleared
-    return clearedLevels[sub] && clearedLevels[sub].includes(lvl - 1);
+
+    // If it's a test stage, it unlocks ONLY if all 9 normal stages of this grade are cleared
+    const normalLevels = STAGE_DATA.filter(s => s.grade === levelGrade && !s.test && s.type !== 'mock_exam');
+    return normalLevels.every(s => clearedLevels[sub] && clearedLevels[sub].includes(s.level));
   }
 
   return false;
@@ -403,7 +419,8 @@ async function loadStages() {
           gridSize,
           mode,
           showTime,
-          numberRange
+          numberRange,
+          description: config.description || ''
         };
       });
       console.log('Stages successfully parsed from stages.json', STAGE_DATA);
@@ -452,73 +469,77 @@ function changeScreen(screenName) {
   });
 }
 
-let isProgrammaticNavigation = false;
+let isModalProgrammaticClose = false;
+
+// Helper to check if any modal is currently active
+function getActiveModal() {
+  return Object.keys(modals).find(key => modals[key].classList.contains('active'));
+}
 
 // Intercept browser back navigation (SPA Routing)
 function navigateTo(screenName) {
-  if (screenName === 'stages') {
-    history.pushState({ screen: 'stages' }, '');
-    changeScreen('stages');
-  } else if (screenName === 'game') {
-    history.pushState({ screen: 'game' }, '');
-    changeScreen('game');
-  } else if (screenName === 'home') {
-    if (screens.game.classList.contains('active')) {
-      isProgrammaticNavigation = true;
-      history.go(-2);
-    } else if (screens.stages.classList.contains('active')) {
-      isProgrammaticNavigation = true;
-      history.back();
-    } else {
-      changeScreen('home');
+  closeAllModals(true); // Visually close all modals immediately without triggering history.back()
+
+  if (screenName === 'home') {
+    // When navigating to home screen, reset the history stack to avoid stacking screen navigation entries.
+    history.replaceState({ screen: 'home' }, '');
+    changeScreen('home');
+  } else {
+    if (screenName === 'stages') {
+      buildStageSelector();
     }
+    history.pushState({ screen: screenName }, '');
+    changeScreen(screenName);
   }
 }
 
 // Global popstate history listener to support browser back transitions
 window.addEventListener('popstate', (event) => {
-  const state = event.state;
+  // If popstate was triggered by programmatically closing a modal, just ignore it
+  if (isModalProgrammaticClose) {
+    isModalProgrammaticClose = false;
+    return;
+  }
 
-  // If this popstate was triggered programmatically (e.g. clicking Home/Back button inside app)
-  if (isProgrammaticNavigation) {
-    isProgrammaticNavigation = false;
+  const state = event.state || {};
 
-    if (state && state.screen === 'stages') {
-      if (screens.game.classList.contains('active')) {
-        if (engine) engine.stopTimer();
-        audio.stopBgm();
-        if (activeCountdownTimer) {
-          clearInterval(activeCountdownTimer);
-          activeCountdownTimer = null;
-        }
-        closeAllModals();
+  // Handle modal back navigation (browser back button popped the state)
+  const activeModal = getActiveModal();
+  if (activeModal && !state.modal) {
+    closeAllModals(true); // Close active modal without triggering history.back()
+
+    // Resume the game if the pause modal was closed via back button
+    if (activeModal === 'pause') {
+      if (isCountdownPaused) {
+        isCountdownPaused = false;
+        runCountdownOverlay();
+      } else if (engine && engine.state === 'paused') {
+        engine.resume();
+        audio.startBgm();
       }
-      buildStageSelector();
-      changeScreen('stages');
-    } else if (state && state.screen === 'game') {
-      changeScreen('game');
-    } else {
-      if (screens.game.classList.contains('active') || screens.stages.classList.contains('active')) {
-        if (engine) engine.stopTimer();
-        audio.stopBgm();
-        if (activeCountdownTimer) {
-          clearInterval(activeCountdownTimer);
-          activeCountdownTimer = null;
-        }
-        closeAllModals();
-      }
-      changeScreen('home');
     }
     return;
   }
 
+  // If the user triggers browser Back gesture / button on the Stages Screen
+  if (screens.stages.classList.contains('active')) {
+    navigateTo('home');
+    return;
+  }
+
   // If the user triggers browser Back gesture / button on the Active Game Screen
-  if (screens.game.classList.contains('active')) {
+  if (screens.game.classList.contains('active') && !activeModal) {
     // Intercept: push the state back to keep viewport on game screen
     history.pushState({ screen: 'game' }, '');
 
-    // Pause the game (exactly like clicking the HUD pause button)
-    if (engine && (engine.state === 'memorize' || engine.state === 'input')) {
+    if (activeCountdownTimer) {
+      // Pause during countdown overlay
+      clearInterval(activeCountdownTimer);
+      activeCountdownTimer = null;
+      isCountdownPaused = true;
+      showModal('pause');
+    } else if (engine && (engine.state === 'memorize' || engine.state === 'input')) {
+      // Pause during normal gameplay
       audio.playClick();
       engine.pause();
       audio.stopBgm();
@@ -528,13 +549,13 @@ window.addEventListener('popstate', (event) => {
   }
 
   // Normal back transition behavior for non-game screens
-  if (state && state.screen === 'stages') {
+  if (state.screen === 'stages') {
     buildStageSelector();
     changeScreen('stages');
   } else {
     // Back to home screen
     if (screens.stages.classList.contains('active')) {
-      closeAllModals();
+      closeAllModals(true);
     }
     changeScreen('home');
   }
@@ -548,12 +569,29 @@ function showModal(modalName) {
       modals[key].classList.remove('active');
     }
   });
+
+  // Push modal to state without hash if it's not already in the state
+  const currentState = history.state || {};
+  if (currentState.modal !== modalName) {
+    history.pushState({ ...currentState, modal: modalName }, '');
+  }
 }
 
-function closeAllModals() {
+function closeAllModals(popped = false) {
   Object.keys(modals).forEach(key => {
     modals[key].classList.remove('active');
   });
+
+  // Clear countdown overlay if any modal is closed / player quitted
+  const overlay = document.getElementById('countdownOverlay');
+  if (overlay) overlay.classList.remove('show');
+
+  // Go back in history if we closed it programmatically
+  const currentState = history.state || {};
+  if (!popped && currentState.modal) {
+    isModalProgrammaticClose = true;
+    history.back();
+  }
 }
 
 // Updates the subject buttons on the home screen to show their current grade
@@ -649,8 +687,8 @@ function buildStageSelector() {
       const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">⚡️ ${bestTime.toFixed(3)}s</span>` : '';
 
       btn.innerHTML = `
+      <span class="lvl-num-small">${idx + 1}</span>
         <span class="lvl-time-large">${config.showTime}s</span>
-        <span class="lvl-num-small">${idx + 1}</span>
         ${bestTimeText}
       `;
 
@@ -707,8 +745,8 @@ function buildStageSelector() {
         const bestTime = personalBests[currentSubject][lvl];
         const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">⚡️ ${bestTime.toFixed(3)}s</span>` : '';
         btn.innerHTML = `
+        <span class="lvl-num-small">${displayStageNum}</span>
           <span class="lvl-time-large">${config.showTime}s</span>
-          <span class="lvl-num-small">${displayStageNum}</span>
           ${bestTimeText}
         `;
 
@@ -769,44 +807,40 @@ function buildStageSelector() {
 // --------------------------------------------------------------------------
 // 4. Game Cycle Operations
 // --------------------------------------------------------------------------
-function updateQuestionSequence() {
-  const container = document.getElementById('questionContainer');
-  const sequenceDiv = document.getElementById('questionSequence');
-  if (!container || !sequenceDiv) return;
 
-  if (currentSubject === 'second' && engine && engine.targetSequence && engine.targetSequence.length > 0) {
-    container.style.display = 'flex';
-    sequenceDiv.innerHTML = '';
-
-    engine.targetSequence.forEach((val, idx) => {
-      // Add arrow separator before item (except first)
-      if (idx > 0) {
-        const arrow = document.createElement('span');
-        arrow.className = 'question-arrow';
-        arrow.textContent = '▶';
-        sequenceDiv.appendChild(arrow);
-      }
-
-      const item = document.createElement('div');
-      item.className = 'question-item';
-      item.textContent = val;
-
-      // Determine state of the item
-      const nextTargetIdx = engine.targetSequence.indexOf(engine.currentTargetValue);
-
-      if (idx < nextTargetIdx || nextTargetIdx === -1) {
-        // Already cleared
-        item.classList.add('cleared');
-      } else if (idx === nextTargetIdx) {
-        // Current target
-        item.classList.add('active');
-      }
-
-      sequenceDiv.appendChild(item);
-    });
-  } else {
-    container.style.display = 'none';
+// Handles running the 3-second countdown overlay before gameplay starts
+function runCountdownOverlay() {
+  // Reset active countdown schedule
+  if (activeCountdownTimer) {
+    clearInterval(activeCountdownTimer);
+    activeCountdownTimer = null;
   }
+
+  const overlay = document.getElementById('countdownOverlay');
+  const overlayNumber = overlay.querySelector('span') || overlay; // Animate inner span text
+  overlay.classList.add('show');
+
+  let countdownSec = 3;
+  overlayNumber.textContent = countdownSec;
+  audio.playTick();
+  triggerVibration(10);
+
+  activeCountdownTimer = setInterval(() => {
+    countdownSec--;
+    if (countdownSec > 0) {
+      overlayNumber.textContent = countdownSec;
+      audio.playTick();
+      triggerVibration(10);
+    } else {
+      clearInterval(activeCountdownTimer);
+      activeCountdownTimer = null;
+      overlay.classList.remove('show');
+
+      // Start gameplay loop
+      engine.startStage();
+      audio.startBgm();
+    }
+  }, 1000);
 }
 
 function loadAndStartStage(stageIndex) {
@@ -817,6 +851,7 @@ function loadAndStartStage(stageIndex) {
     clearInterval(activeCountdownTimer);
     activeCountdownTimer = null;
   }
+  isCountdownPaused = false;
   engine.stopTimer();
   closeAllModals();
 
@@ -838,8 +873,28 @@ function loadAndStartStage(stageIndex) {
   hud.grade.className = `game-grade-badge grade-${config.grade}`;
   hud.targetNumber.textContent = engine.currentTargetValue;
 
-  // Update question sequence bar
-  updateQuestionSequence();
+  // Update level description
+  const descEl = document.getElementById('gameDescription');
+  if (descEl) {
+    let descText = '';
+    if (currentSubject === 'second') {
+      const seqStr = (engine && engine.targetSequence) ? engine.targetSequence.join(' ➔ ') : '';
+      descText = `제시된 특수 기호를 올바른 순서대로 터치하세요.\n순서: ${seqStr}`;
+    } else if (config.description) {
+      descText = config.description;
+    } else {
+      // Default descriptions based on subject
+      if (currentSubject === 'korean') {
+        descText = '제시된 한글을 사전 순서대로 터치하세요.\n예시) 가나다...';
+      } else if (currentSubject === 'math') {
+        descText = '제시된 숫자를 크기가 작은 순서대로 터치하세요.\n예시) 123...';
+      } else if (currentSubject === 'english') {
+        descText = '제시된 알파벳을 사전 순서대로 터치하세요.\n예시) abc...ABC...';
+      }
+    }
+    descEl.textContent = `${config.level}. ${descText}`;
+  }
+
 
   // Set labels
   let modeName = '기본 고정';
@@ -854,30 +909,8 @@ function loadAndStartStage(stageIndex) {
 
   updateHudLives();
 
-  // Display countdown timer overlay before triggering engine rAF timer
-  const overlay = document.getElementById('countdownOverlay');
-  const overlayNumber = overlay.querySelector('span') || overlay; // Animate inner span text
-  overlay.classList.add('show');
-
-  let countdownSec = 3;
-  overlayNumber.textContent = countdownSec;
-  audio.playTick();
-
-  activeCountdownTimer = setInterval(() => {
-    countdownSec--;
-    if (countdownSec > 0) {
-      overlayNumber.textContent = countdownSec;
-      audio.playTick();
-    } else {
-      clearInterval(activeCountdownTimer);
-      activeCountdownTimer = null;
-      overlay.classList.remove('show');
-
-      // Start gameplay loop
-      engine.startStage();
-      audio.startBgm();
-    }
-  }, 1000);
+  // Run the countdown overlay
+  runCountdownOverlay();
 }
 
 // --------------------------------------------------------------------------
@@ -887,6 +920,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 1. Fetch configurations & local records first
   await loadStages();
   loadClearedLevels();
+
+  // Initialize history state to home
+  if (!history.state) {
+    history.replaceState({ screen: 'home' }, '');
+  }
 
   // 2. Initialize Game Engine
   engine = new GameEngine({
@@ -925,12 +963,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     onTileTapSuccess: (value, tileEl) => {
       audio.playClick();
+      triggerVibration(15);
       hud.targetNumber.textContent = engine.currentTargetValue || 'Clear!';
-      updateQuestionSequence();
     },
 
     onTileTapFail: (value, expected, tileEl) => {
       audio.playWrong();
+      triggerVibration([100, 50, 100]);
       gridContainer.classList.add('shake-flash');
       setTimeout(() => {
         gridContainer.classList.remove('shake-flash');
@@ -942,6 +981,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     onStageClear: (config, clearTimeSec) => {
       audio.playSuccess();
+      triggerVibration([50, 30, 50, 30, 100]);
 
       saveClearedLevel(currentSubject, config.level);
       updateHomeBestText();
@@ -1014,6 +1054,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     onTimeout: () => {
       // Memorize phase time limit exceeded
+      triggerVibration([120, 60, 120]);
       gridContainer.classList.add('shake-flash');
       setTimeout(() => {
         gridContainer.classList.remove('shake-flash');
@@ -1033,12 +1074,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     onGameOver: () => {
       audio.stopBgm();
       audio.playGameOver();
+      triggerVibration([200, 100, 200, 100, 400]);
 
       const finalStageNum = STAGE_DATA[currentStageIndex].stageNum;
       const finalGrade = STAGE_DATA[currentStageIndex].grade;
 
       const innerStageNum = ((finalStageNum - 1) % 10) + 1;
-      const stageText = innerStageNum === 10 ? '최종 시험' : `${innerStageNum}단계`;
+      const stageText = innerStageNum === 10 ? '최종' : String(innerStageNum);
 
       const endGradeEl = document.getElementById('endGrade');
       endGradeEl.textContent = `${finalGrade}등급`;
@@ -1132,15 +1174,21 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('btnResume').addEventListener('click', () => {
     audio.playClick();
-    closeAllModals();
-    engine.resume();
-    audio.startBgm();
+    if (isCountdownPaused) {
+      isCountdownPaused = false;
+      closeAllModals();
+      runCountdownOverlay();
+    } else {
+      closeAllModals();
+      engine.resume();
+      audio.startBgm();
+    }
   });
 
   // Pause menu quit button
   document.getElementById('btnPauseQuit').addEventListener('click', () => {
     audio.playClick();
-    navigateTo('home');
+    navigateTo('stages');
   });
 
   // Retry level actions
@@ -1153,7 +1201,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btnGameOverHome').addEventListener('click', () => {
     audio.playClick();
     closeAllModals();
-    navigateTo('home');
+    navigateTo('stages');
   });
 
   document.getElementById('btnSuccessNext').addEventListener('click', () => {
@@ -1167,7 +1215,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btnSuccessHome').addEventListener('click', () => {
     audio.playClick();
     closeAllModals();
-    navigateTo('home');
+    navigateTo('stages');
   });
 
   document.getElementById('btnAllClearHome').addEventListener('click', () => {
