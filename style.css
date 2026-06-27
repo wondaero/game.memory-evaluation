@@ -921,10 +921,10 @@ html {
 /* -------------------------------------------------------------------------- */
 .modal-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  top: -14px;
+  left: -14px;
+  right: -14px;
+  bottom: -24px;
   background: #f4f0e6; /* Soft warm beige classroom wall */
   display: flex;
   justify-content: center;
@@ -934,6 +934,7 @@ html {
   z-index: 100;
   transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   padding: 16px;
+  border-radius: 6px;
 }
 
 .modal-overlay.active {
