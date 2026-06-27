@@ -1989,3 +1989,11 @@ input:checked+.slider:before {
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 10px rgba(255, 255, 255, 0.1);
   }
 }
+
+/* Specific Home Screen Badge Override to remove background, borders and shadows */
+#screenHome .subject-badge {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
