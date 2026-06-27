@@ -83,7 +83,7 @@ html {
 }
 
 /* Safe Area Inset constraints for iOS/Android WebView wrapper */
-#appViewport {
+.app-viewport {
   position: relative;
   width: 100%;
   height: 100%;
@@ -105,10 +105,11 @@ html {
 }
 
 /* Hide wooden frame by blending it into the wall when modal is open */
-#appViewport:has(.modal-overlay.active) {
+.app-viewport:has(.modal-overlay.active) {
   border-color: #f4f0e6 !important;
   border-bottom-color: #f4f0e6 !important;
   box-shadow: none !important;
+  border-radius: 0;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -176,7 +177,7 @@ html {
 /* -------------------------------------------------------------------------- */
 /* 2. Home Screen Styling                                                    */
 /* -------------------------------------------------------------------------- */
-#screenHome {
+.screen-home {
   justify-content: space-between;
   align-items: center;
   text-align: center;
@@ -501,7 +502,7 @@ html {
 /* -------------------------------------------------------------------------- */
 /* 5. Game Screen & Board                                                     */
 /* -------------------------------------------------------------------------- */
-#screenGame {
+.screen-game {
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -933,7 +934,8 @@ html {
   left: 0;
   right: 0;
   bottom: 0;
-  background: #f4f0e6; /* Soft warm beige classroom wall */
+  background: #f4f0e6;
+  /* Soft warm beige classroom wall */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -951,7 +953,8 @@ html {
 
 .modal-content {
   position: relative;
-  margin-top: 50px; /* Space for the nail and rope above */
+  margin-top: 50px;
+  /* Space for the nail and rope above */
   background: #183e26;
   /* Chalkboard green slate */
   border: 6px solid #5a3821;
@@ -969,7 +972,8 @@ html {
 .modal-content::before {
   content: '';
   position: absolute;
-  top: -50px; /* Rope triangle height */
+  top: -50px;
+  /* Rope triangle height */
   left: 50%;
   transform: translateX(-50%);
   width: 100px;
@@ -979,7 +983,8 @@ html {
   background-repeat: no-repeat;
   background-position: center;
   pointer-events: none;
-  z-index: -1; /* Draws behind the wood frame */
+  z-index: -1;
+  /* Draws behind the wood frame */
 }
 
 .modal-overlay.active .modal-content {
@@ -1689,78 +1694,78 @@ input:checked+.slider:before {
 }
 
 .btn-subject[data-subject="korean"] {
-  background: rgba(6, 182, 212, 0.08) !important;
-  border-color: rgba(34, 211, 238, 0.55) !important;
-  color: #e0f7fa !important;
+  background: rgba(6, 182, 212, 0.08);
+  border-color: rgba(34, 211, 238, 0.55);
+  color: #e0f7fa;
   border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-  box-shadow: 0 0 3px rgba(34, 211, 238, 0.25), inset 0 0 2px rgba(34, 211, 238, 0.15) !important;
+  box-shadow: 0 0 3px rgba(34, 211, 238, 0.25), inset 0 0 2px rgba(34, 211, 238, 0.15);
 }
 
 .btn-subject[data-subject="korean"]:active {
-  background: rgba(6, 182, 212, 0.18) !important;
-  border-color: rgba(34, 211, 238, 0.85) !important;
-  box-shadow: 0 0 8px rgba(34, 211, 238, 0.5), inset 0 0 4px rgba(34, 211, 238, 0.35) !important;
+  background: rgba(6, 182, 212, 0.18);
+  border-color: rgba(34, 211, 238, 0.85);
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.5), inset 0 0 4px rgba(34, 211, 238, 0.35);
 }
 
 .btn-subject[data-subject="math"] {
-  background: rgba(16, 185, 129, 0.08) !important;
-  border-color: rgba(52, 211, 153, 0.55) !important;
-  color: #e8f5e9 !important;
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #e8f5e9;
   border-radius: 20px 300px 30px 250px / 250px 30px 300px 20px;
-  box-shadow: 0 0 3px rgba(52, 211, 153, 0.25), inset 0 0 2px rgba(52, 211, 153, 0.15) !important;
+  box-shadow: 0 0 3px rgba(52, 211, 153, 0.25), inset 0 0 2px rgba(52, 211, 153, 0.15);
 }
 
 .btn-subject[data-subject="math"]:active {
-  background: rgba(16, 185, 129, 0.18) !important;
-  border-color: rgba(52, 211, 153, 0.85) !important;
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.5), inset 0 0 4px rgba(52, 211, 153, 0.35) !important;
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.85);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.5), inset 0 0 4px rgba(16, 185, 129, 0.35);
 }
 
 .btn-subject[data-subject="english"] {
-  background: rgba(245, 158, 11, 0.08) !important;
-  border-color: rgba(251, 191, 36, 0.55) !important;
-  color: #fffde7 !important;
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fffde7;
   border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
-  box-shadow: 0 0 3px rgba(251, 191, 36, 0.25), inset 0 0 2px rgba(251, 191, 36, 0.15) !important;
+  box-shadow: 0 0 3px rgba(245, 158, 11, 0.25), inset 0 0 2px rgba(245, 158, 11, 0.15);
 }
 
 .btn-subject[data-subject="english"]:active {
-  background: rgba(245, 158, 11, 0.18) !important;
-  border-color: rgba(251, 191, 36, 0.85) !important;
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.5), inset 0 0 4px rgba(251, 191, 36, 0.35) !important;
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.85);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.5), inset 0 0 4px rgba(245, 158, 11, 0.35);
 }
 
 .btn-subject[data-subject="second"] {
-  background: rgba(139, 92, 246, 0.08) !important;
-  border-color: rgba(167, 139, 250, 0.55) !important;
-  color: #f3e5f5 !important;
+  background: rgba(139, 92, 246, 0.08);
+  border-color: rgba(167, 139, 250, 0.55);
+  color: #f3e5f5;
   border-radius: 300px 20px 250px 30px / 30px 250px 20px 300px;
-  box-shadow: 0 0 3px rgba(167, 139, 250, 0.25), inset 0 0 2px rgba(167, 139, 250, 0.15) !important;
+  box-shadow: 0 0 3px rgba(139, 92, 246, 0.25), inset 0 0 2px rgba(139, 92, 246, 0.15);
 }
 
 .btn-subject[data-subject="second"]:active {
-  background: rgba(139, 92, 246, 0.18) !important;
-  border-color: rgba(167, 139, 250, 0.85) !important;
-  box-shadow: 0 0 8px rgba(167, 139, 250, 0.5), inset 0 0 4px rgba(167, 139, 250, 0.35) !important;
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(167, 139, 250, 0.85);
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.5), inset 0 0 4px rgba(167, 139, 250, 0.35);
 }
 
-.btn-quit-action {
-  background: rgba(239, 68, 68, 0.08) !important;
-  color: #ff8a8a !important;
-  border: 2.5px solid rgba(239, 68, 68, 0.55) !important;
+.btn.btn-quit-action {
+  background: rgba(239, 68, 68, 0.08);
+  color: #ff8a8a;
+  border: 2.5px solid rgba(239, 68, 68, 0.55);
   font-family: var(--font-chalk);
   font-size: 1.5rem;
   font-weight: 700;
   border-radius: 12px 255px 15px 225px / 225px 15px 255px 12px;
-  box-shadow: 0 0 3px rgba(239, 68, 68, 0.25), inset 0 0 2px rgba(239, 68, 68, 0.15) !important;
+  box-shadow: 0 0 3px rgba(239, 68, 68, 0.25), inset 0 0 2px rgba(239, 68, 68, 0.15);
   text-shadow: 0 0 2px rgba(239, 68, 68, 0.3);
   transition: all 0.2s ease;
 }
 
-.btn-quit-action:active {
-  background: rgba(239, 68, 68, 0.18) !important;
-  border-color: rgba(239, 68, 68, 0.85) !important;
-  box-shadow: 0 0 8px rgba(239, 68, 68, 0.5), inset 0 0 4px rgba(239, 68, 68, 0.35) !important;
+.btn.btn-quit-action:active {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.85);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.5), inset 0 0 4px rgba(239, 68, 68, 0.35);
 }
 
 /* Suneung Grade Report Card grid */
@@ -2021,7 +2026,7 @@ input:checked+.slider:before {
 }
 
 /* Specific Home Screen Badge Override to remove background, borders and shadows */
-#screenHome .subject-badge {
+.screen-home .subject-badge {
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
