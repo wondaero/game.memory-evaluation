@@ -2,7 +2,7 @@
 
 @font-face {
   font-family: 'Nanum Pen Script';
-  src: url('fonts/NanumPenScript-Regular.ttf') format('truetype');
+  src: url('fonts/NanumPenScript-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -10,7 +10,7 @@
 
 @font-face {
   font-family: 'Gaegu';
-  src: url('fonts/Gaegu-Regular.ttf') format('truetype');
+  src: url('fonts/Gaegu-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -18,7 +18,7 @@
 
 @font-face {
   font-family: 'Gaegu';
-  src: url('fonts/Gaegu-Bold.ttf') format('truetype');
+  src: url('fonts/Gaegu-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -26,15 +26,23 @@
 
 @font-face {
   font-family: 'Outfit';
-  src: url('fonts/Outfit.ttf') format('truetype');
-  font-weight: 100 900;
+  src: url('fonts/Outfit-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Outfit';
+  src: url('fonts/Outfit-Bold.woff2') format('woff2');
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'Share Tech Mono';
-  src: url('fonts/ShareTechMono-Regular.ttf') format('truetype');
+  src: url('fonts/ShareTechMono-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
