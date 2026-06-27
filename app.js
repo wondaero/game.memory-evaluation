@@ -455,6 +455,10 @@ function loadClearedLevels() {
       personalBests[sub] = {};
     }
   });
+
+  // Temporary test mock: Clear the 9 normal stages of Grade 8 for Korean
+  const g8NormalLevels = STAGE_DATA.filter(s => s.grade === 8 && !s.test && s.type !== 'mock_exam');
+  clearedLevels['korean'] = g8NormalLevels.map(s => s.level);
 }
 
 // --------------------------------------------------------------------------
