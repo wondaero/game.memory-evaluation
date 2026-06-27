@@ -1251,9 +1251,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }, { passive: false });
 
-  // 6. Hide loading overlay
+  // 6. Hide loading overlay after both DOM/data is ready AND fonts are fully loaded
   const loadingOverlay = document.getElementById('loadingOverlay');
   if (loadingOverlay) {
+    try {
+      // Safely wait for fonts to load first, falling back after 1.5s in case of offline/timeout
+      await Promise.race([
+        document.fonts.ready,
+        new Promise(resolve => setTimeout(resolve, 1500))
+      ]);
+    } catch (e) {
+      console.warn('Font loading fallback triggered:', e);
+    }
     loadingOverlay.classList.add('fade-out');
     setTimeout(() => {
       loadingOverlay.style.display = 'none';
