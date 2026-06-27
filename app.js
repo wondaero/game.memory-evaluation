@@ -1255,13 +1255,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   const loadingOverlay = document.getElementById('loadingOverlay');
   if (loadingOverlay) {
     try {
-      // Safely wait for fonts to load first, falling back after 1.5s in case of offline/timeout
-      await Promise.race([
-        document.fonts.ready,
-        new Promise(resolve => setTimeout(resolve, 1500))
+      // Force the browser to immediately preload our custom fonts to prevent lazy-load "ttadak" jumps
+      await Promise.all([
+        document.fonts.load('12px "Nanum Pen Script"'),
+        document.fonts.load('12px "Gaegu"'),
+        document.fonts.load('12px "Outfit"'),
+        document.fonts.load('12px "Share Tech Mono"')
       ]);
+      // Double check that all document fonts are completely ready
+      await document.fonts.ready;
     } catch (e) {
-      console.warn('Font loading fallback triggered:', e);
+      console.warn('Font preloading failed:', e);
     }
     loadingOverlay.classList.add('fade-out');
     setTimeout(() => {
