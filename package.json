@@ -4,7 +4,7 @@
   "description": "CSAT Physical Time-Attack Game",
   "main": "index.html",
   "scripts": {
-    "build": "mkdir -p www && cp index.html app.js game-engine.js stages.js stages.json style.css www/"
+    "build": "mkdir -p www && cp -R index.html app.js game-engine.js stages.js stages.json style.css fonts/ *.svg www/"
   },
   "dependencies": {},
   "devDependencies": {

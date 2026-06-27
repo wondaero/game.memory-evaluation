@@ -794,7 +794,7 @@ function buildStageSelector() {
         const testBestText = testBest !== undefined ? ` <span class="test-best">⚡️ 기록: ${testBest.toFixed(3)}s</span>` : '';
         testBtn.innerHTML = `
           <span class="test-title">시험</span>
-          <span class="test-time">제한시간 ${testConfig.showTime}s${testBestText}</span>
+          <span class="test-time">(제한시간 ${testConfig.showTime}s${testBestText})</span>
           ${testCleared ? '<div class="cleared-postit"></div>' : ''}
         `;
 

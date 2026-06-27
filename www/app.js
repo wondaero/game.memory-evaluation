@@ -1,0 +1,1286 @@
+import { generateStageData } from './stages.js';
+import { GameEngine } from './game-engine.js';
+
+// --------------------------------------------------------------------------
+// 1. Web Audio Synthesizer (Lo-Fi & retro SFX for Suneung CSAT vibes)
+// --------------------------------------------------------------------------
+class GameAudio {
+  constructor() {
+    this.ctx = null;
+    this.bgmEnabled = localStorage.getItem('csat_bgm_enabled') !== 'false';
+    this.sfxEnabled = localStorage.getItem('csat_sfx_enabled') !== 'false';
+    this.bgmPlaying = false;
+    this.bgmGain = null;
+    this.schedulerInterval = null;
+    this.bgmTempo = 112; // BPM
+    this.bgmNextNoteTime = 0.0;
+    this.bgmBeatIndex = 0;
+  }
+
+  init() {
+    if (!this.ctx) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  startBgm() {
+    this.init();
+    if (!this.ctx || this.bgmPlaying || !this.bgmEnabled) return;
+    this.bgmPlaying = true;
+
+    if (!this.bgmGain) {
+      this.bgmGain = this.ctx.createGain();
+      this.bgmGain.connect(this.ctx.destination);
+    }
+
+    this.bgmGain.gain.setValueAtTime(0.04, this.ctx.currentTime);
+    this.bgmNextNoteTime = this.ctx.currentTime;
+    this.bgmBeatIndex = 0;
+
+    // Advanced Ahead-of-Time Scheduler (25ms intervals) to prevent sound lag on WebView
+    this.schedulerInterval = setInterval(() => {
+      this.scheduler();
+    }, 25);
+  }
+
+  stopBgm() {
+    if (this.schedulerInterval) {
+      clearInterval(this.schedulerInterval);
+      this.schedulerInterval = null;
+    }
+    this.bgmPlaying = false;
+    if (this.bgmGain) {
+      try {
+        this.bgmGain.gain.setValueAtTime(0, this.ctx.currentTime);
+      } catch (e) { }
+    }
+  }
+
+  scheduler() {
+    const scheduleAheadTime = 0.1; // Check 100ms in advance
+    while (this.bgmNextNoteTime < this.ctx.currentTime + scheduleAheadTime) {
+      this.scheduleNote(this.bgmBeatIndex, this.bgmNextNoteTime);
+      this.advanceNote();
+    }
+  }
+
+  advanceNote() {
+    const secondsPerBeat = 60.0 / this.bgmTempo / 2; // 8th notes
+    this.bgmNextNoteTime += secondsPerBeat;
+    this.bgmBeatIndex = (this.bgmBeatIndex + 1) % 16; // 16 step loop
+  }
+
+  scheduleNote(beatIndex, time) {
+    if (!this.ctx || !this.bgmGain) return;
+
+    // Simple lo-fi arpeggio scale progression
+    const progression = [
+      [261.63, 329.63, 392.00, 523.25], // C Major: C4, E4, G4, C5
+      [293.66, 349.23, 440.00, 587.33], // D minor: D4, F4, A4, D5
+      [329.63, 392.00, 493.88, 659.25], // E minor: E4, G4, B4, E5
+      [349.23, 440.00, 523.25, 698.46]  // F Major: F4, A4, C5, F5
+    ];
+
+    const chordIndex = Math.floor(beatIndex / 4);
+    const noteIndex = beatIndex % 4;
+    const freq = progression[chordIndex][noteIndex];
+
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.connect(gain);
+    gain.connect(this.bgmGain);
+
+    osc.type = 'triangle'; // Smooth triangle wave
+    osc.frequency.setValueAtTime(freq, time);
+
+    const duration = 60.0 / this.bgmTempo / 2 * 0.95;
+    gain.gain.setValueAtTime(0.03, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + duration - 0.02);
+
+    osc.start(time);
+    osc.stop(time + duration);
+  }
+
+  setBgmEnabled(enabled) {
+    this.bgmEnabled = enabled;
+    localStorage.setItem('csat_bgm_enabled', enabled ? 'true' : 'false');
+    if (enabled) {
+      this.startBgm();
+    } else {
+      this.stopBgm();
+    }
+  }
+
+  setSfxEnabled(enabled) {
+    this.sfxEnabled = enabled;
+    localStorage.setItem('csat_sfx_enabled', enabled ? 'true' : 'false');
+  }
+
+  /* Sound FX builders */
+  playClick() {
+    this.init();
+    if (!this.ctx || !this.sfxEnabled) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, this.ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(120, this.ctx.currentTime + 0.08);
+
+    gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.08);
+
+    osc.start();
+    osc.stop(this.ctx.currentTime + 0.08);
+  }
+
+  playTick() {
+    this.init();
+    if (!this.ctx || !this.sfxEnabled) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(900, this.ctx.currentTime);
+
+    gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
+
+    osc.start();
+    osc.stop(this.ctx.currentTime + 0.04);
+  }
+
+  playSuccess() {
+    this.init();
+    if (!this.ctx || !this.sfxEnabled) return;
+    const now = this.ctx.currentTime;
+    const melody = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+
+    melody.forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+
+      gain.gain.setValueAtTime(0, now + idx * 0.07);
+      gain.gain.linearRampToValueAtTime(0.06, now + idx * 0.07 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.15);
+
+      osc.start(now + idx * 0.07);
+      osc.stop(now + idx * 0.07 + 0.15);
+    });
+  }
+
+  playWrong() {
+    this.init();
+    if (!this.ctx || !this.sfxEnabled) return;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(180, this.ctx.currentTime);
+    osc.frequency.linearRampToValueAtTime(60, this.ctx.currentTime + 0.22);
+
+    gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.001, this.ctx.currentTime + 0.22);
+
+    osc.start();
+    osc.stop(this.ctx.currentTime + 0.22);
+  }
+
+  playPromotion() {
+    this.init();
+    if (!this.ctx || !this.sfxEnabled) return;
+    const now = this.ctx.currentTime;
+    const melody = [440.00, 554.37, 659.25, 880.00, 1109.73]; // A4, C#5, E5, A5, C#6
+
+    melody.forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+
+      gain.gain.setValueAtTime(0, now + idx * 0.06);
+      gain.gain.linearRampToValueAtTime(0.08, now + idx * 0.06 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.25);
+
+      osc.start(now + idx * 0.06);
+      osc.stop(now + idx * 0.06 + 0.25);
+    });
+  }
+
+  playGameOver() {
+    this.init();
+    if (!this.ctx || !this.sfxEnabled) return;
+    const now = this.ctx.currentTime;
+    const melody = [349.23, 311.13, 293.66, 220.00]; // F4, Eb4, D4, A3
+
+    melody.forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+
+      gain.gain.setValueAtTime(0.08, now + idx * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.3);
+
+      osc.start(now + idx * 0.12);
+      osc.stop(now + idx * 0.12 + 0.3);
+    });
+  }
+}
+
+const audio = new GameAudio();
+
+// --------------------------------------------------------------------------
+// 2. State & Coordinator Setup
+// --------------------------------------------------------------------------
+const SUBJECTS = {
+  korean: '언어영역',
+  math: '수리영역',
+  english: '외국어영역',
+  second: '제2외국어영역'
+};
+
+let STAGE_DATA = [];
+let currentSubject = 'korean';
+let clearedLevels = { korean: [], math: [], english: [], second: [] };
+let personalBests = { korean: {}, math: {}, english: {}, second: {} };
+let activeCountdownTimer = null;
+let isCountdownPaused = false;
+let currentStageIndex = 0;
+let nextStageIndexToLoad = null;
+let engine = null;
+
+// Triggers device vibration haptic feedback
+function triggerVibration(pattern) {
+  if (navigator.vibrate) {
+    try {
+      navigator.vibrate(pattern);
+    } catch (e) {
+      console.warn('Vibration failed:', e);
+    }
+  }
+}
+
+// Saves a cleared level to state and localStorage
+function saveClearedLevel(sub, lvl) {
+  if (!clearedLevels[sub].includes(lvl)) {
+    clearedLevels[sub].push(lvl);
+    localStorage.setItem(`csat_cleared_${sub}`, JSON.stringify(clearedLevels[sub]));
+  }
+}
+
+// Calculates best grade based on cleared test levels
+function getBestGrade(sub) {
+  if (sub === 'korean') return 8; // Temporary mock for testing
+  if (!clearedLevels[sub] || STAGE_DATA.length === 0) return 9;
+
+  // Find all test stages, sorted by grade ascending (Grade 1 first, Grade 9 last)
+  const testStages = STAGE_DATA.filter(s => s.test && s.type !== 'mock_exam');
+  testStages.sort((a, b) => a.grade - b.grade);
+
+  for (let i = 0; i < testStages.length; i++) {
+    const ts = testStages[i];
+    if (clearedLevels[sub].includes(ts.level)) {
+      if (ts.grade === 1) return 0; // Cleared Grade 1 Test -> promoted to Supervisor (Grade 0)
+      return ts.grade - 1; // Cleared Grade N Test -> promoted to Grade N-1
+    }
+  }
+
+  return 9; // Default starting grade
+}
+
+// Determines if a specific level is unlocked for the subject
+function isLevelUnlocked(sub, lvl) {
+  const bestGrade = getBestGrade(sub);
+  if (bestGrade === 0) {
+    return true; // Supervisor has everything unlocked
+  }
+
+  const config = STAGE_DATA[lvl - 1];
+  if (!config) return false;
+
+  // Mock exams are always unlocked for practice
+  if (config.type === 'mock_exam') {
+    return true;
+  }
+
+  const levelGrade = config.grade;
+
+  // If player's grade is better than the level's grade (lower number = better grade, e.g. 8 < 9)
+  if (bestGrade < levelGrade) {
+    return true;
+  }
+
+  // If player is currently working on this grade
+  if (bestGrade === levelGrade) {
+    // If it's a normal stage, all 9 normal stages of the grade are unlocked by default
+    if (!config.test) {
+      return true;
+    }
+
+    // If it's a test stage, it unlocks ONLY if all 9 normal stages of this grade are cleared
+    const normalLevels = STAGE_DATA.filter(s => s.grade === levelGrade && !s.test && s.type !== 'mock_exam');
+    return normalLevels.every(s => clearedLevels[sub] && clearedLevels[sub].includes(s.level));
+  }
+
+  return false;
+}
+
+// Grab DOM References
+const screens = {
+  home: document.getElementById('screenHome'),
+  stages: document.getElementById('screenStages'),
+  game: document.getElementById('screenGame')
+};
+
+const modals = {
+  pause: document.getElementById('modalPause'),
+  gameover: document.getElementById('modalGameOver'),
+  success: document.getElementById('modalSuccess'),
+  allclear: document.getElementById('modalAllClear'),
+  settings: document.getElementById('modalSettings'),
+  quitConfirm: document.getElementById('modalQuitConfirm'),
+  quitWarn: document.getElementById('modalQuitWarn')
+};
+
+const hud = {
+  grade: document.getElementById('hudGrade'),
+  level: document.getElementById('hudLevel'),
+  lives: document.getElementById('hudLives'),
+  targetNumber: document.getElementById('hudTargetNumber'),
+  mode: document.getElementById('hudMode'),
+  timerText: document.getElementById('hudTimerText'),
+  timerBar: document.getElementById('timerBar')
+};
+
+const gridContainer = document.getElementById('gridContainer');
+
+// Load stages from stages.json or generate fallback
+async function loadStages() {
+  try {
+    const response = await fetch('stages.json');
+    if (response.ok) {
+      const rawStages = await response.json();
+      STAGE_DATA = rawStages.map((config, index) => {
+        const level = index + 1;
+        const gridSize = config.gridSize || 3;
+
+        // Parse exposureTime (e.g., "10s" -> 10, "0.5s" -> 0.5)
+        const showTime = parseFloat(config.exposureTime) || 3.0;
+
+        const stageNum = config.stage || level;
+        const type = config.type || 'csat';
+        const test = !!config.test;
+
+        let mode = 'fixed_start';
+        if (test) {
+          mode = 'random_spread';
+        } else {
+          const innerStageNum = type === 'mock_exam' ? stageNum : (((stageNum - 1) % 10) + 1);
+          const groupIdx = (innerStageNum - 1) % 3;
+          if (groupIdx === 0) mode = 'fixed_start';
+          else if (groupIdx === 1) mode = 'contiguous_random';
+          else mode = 'random_spread';
+        }
+
+        let numberRange = { min: 1, max: 9 };
+        if (gridSize === 4) {
+          numberRange = { min: 1, max: 50 };
+        } else if (gridSize === 5) {
+          numberRange = { min: 1, max: 99 };
+        }
+
+        return {
+          level,
+          stageNum,
+          type,
+          grade: config.grade || (10 - Math.ceil(level / 10)),
+          test,
+          gridSize,
+          mode,
+          showTime,
+          numberRange,
+          description: config.description || ''
+        };
+      });
+      console.log('Stages successfully parsed from stages.json', STAGE_DATA);
+    } else {
+      STAGE_DATA = generateStageData();
+    }
+  } catch (e) {
+    console.warn('Failed to load stages.json, using fallback dynamic generator.', e);
+    STAGE_DATA = generateStageData();
+  }
+}
+
+// Load records from localStorage
+function loadClearedLevels() {
+  Object.keys(SUBJECTS).forEach(sub => {
+    try {
+      const stored = localStorage.getItem(`csat_cleared_${sub}`);
+      clearedLevels[sub] = stored ? JSON.parse(stored) : [];
+      if (!Array.isArray(clearedLevels[sub])) clearedLevels[sub] = [];
+    } catch (e) {
+      clearedLevels[sub] = [];
+    }
+
+    try {
+      const storedPB = localStorage.getItem(`csat_record_${sub}`);
+      personalBests[sub] = storedPB ? JSON.parse(storedPB) : {};
+      if (typeof personalBests[sub] !== 'object' || personalBests[sub] === null) {
+        personalBests[sub] = {};
+      }
+    } catch (e) {
+      personalBests[sub] = {};
+    }
+  });
+
+  // Temporary test mock: Clear the 9 normal stages of Grade 8 for Korean
+  const g8NormalLevels = STAGE_DATA.filter(s => s.grade === 8 && !s.test && s.type !== 'mock_exam');
+  clearedLevels['korean'] = g8NormalLevels.map(s => s.level);
+}
+
+// --------------------------------------------------------------------------
+// 3. UI Actions / Navigation Coordination
+// --------------------------------------------------------------------------
+function changeScreen(screenName) {
+  Object.keys(screens).forEach(key => {
+    if (key === screenName) {
+      screens[key].classList.add('active');
+    } else {
+      screens[key].classList.remove('active');
+    }
+  });
+}
+
+let isModalProgrammaticClose = false;
+
+// Helper to check if any modal is currently active
+function getActiveModal() {
+  return Object.keys(modals).find(key => modals[key].classList.contains('active'));
+}
+
+// Intercept browser back navigation (SPA Routing)
+function navigateTo(screenName) {
+  closeAllModals(true); // Visually close all modals immediately without triggering history.back()
+
+  if (screenName === 'home') {
+    // When navigating to home screen, reset the history stack to avoid stacking screen navigation entries.
+    history.replaceState({ screen: 'home' }, '');
+    changeScreen('home');
+  } else {
+    if (screenName === 'stages') {
+      buildStageSelector();
+    }
+    history.pushState({ screen: screenName }, '');
+    changeScreen(screenName);
+  }
+}
+
+// Global popstate history listener to support browser back transitions
+window.addEventListener('popstate', (event) => {
+  // If popstate was triggered by programmatically closing a modal, just ignore it
+  if (isModalProgrammaticClose) {
+    isModalProgrammaticClose = false;
+    return;
+  }
+
+  const state = event.state || {};
+
+  // Handle modal back navigation (browser back button popped the state)
+  const activeModal = getActiveModal();
+  if (activeModal && !state.modal) {
+    closeAllModals(true); // Close active modal without triggering history.back()
+
+    // Resume the game if the pause modal was closed via back button
+    if (activeModal === 'pause') {
+      if (isCountdownPaused) {
+        isCountdownPaused = false;
+        runCountdownOverlay();
+      } else if (engine && engine.state === 'paused') {
+        engine.resume();
+        audio.startBgm();
+      }
+    }
+    return;
+  }
+
+  // If the user triggers browser Back gesture / button on the Stages Screen
+  if (screens.stages.classList.contains('active')) {
+    navigateTo('home');
+    return;
+  }
+
+  // If the user triggers browser Back gesture / button on the Active Game Screen
+  if (screens.game.classList.contains('active') && !activeModal) {
+    // Intercept: push the state back to keep viewport on game screen
+    history.pushState({ screen: 'game' }, '');
+
+    if (activeCountdownTimer) {
+      // Pause during countdown overlay
+      clearInterval(activeCountdownTimer);
+      activeCountdownTimer = null;
+      isCountdownPaused = true;
+      showModal('pause');
+    } else if (engine && (engine.state === 'memorize' || engine.state === 'input')) {
+      // Pause during normal gameplay
+      audio.playClick();
+      engine.pause();
+      audio.stopBgm();
+      showModal('pause');
+    }
+    return;
+  }
+
+  // Normal back transition behavior for non-game screens
+  if (state.screen === 'stages') {
+    buildStageSelector();
+    changeScreen('stages');
+  } else {
+    // Back to home screen
+    if (screens.stages.classList.contains('active')) {
+      closeAllModals(true);
+    }
+    changeScreen('home');
+  }
+});
+
+function showModal(modalName) {
+  Object.keys(modals).forEach(key => {
+    if (key === modalName) {
+      modals[key].classList.add('active');
+    } else {
+      modals[key].classList.remove('active');
+    }
+  });
+
+  // Push modal to state without hash if it's not already in the state
+  const currentState = history.state || {};
+  if (currentState.modal !== modalName) {
+    history.pushState({ ...currentState, modal: modalName }, '');
+  }
+}
+
+function closeAllModals(popped = false) {
+  Object.keys(modals).forEach(key => {
+    modals[key].classList.remove('active');
+  });
+
+  // Clear countdown overlay if any modal is closed / player quitted
+  const overlay = document.getElementById('countdownOverlay');
+  if (overlay) overlay.classList.remove('show');
+
+  // Go back in history if we closed it programmatically
+  const currentState = history.state || {};
+  if (!popped && currentState.modal) {
+    isModalProgrammaticClose = true;
+    history.back();
+  }
+}
+
+// Updates the subject buttons on the home screen to show their current grade
+function updateHomeBestText() {
+  if (STAGE_DATA.length === 0) return;
+  const keys = {
+    korean: '언어영역',
+    math: '수리영역',
+    english: '외국어영역',
+    second: '제2외국어영역'
+  };
+
+  Object.keys(keys).forEach(sub => {
+    const bestGrade = getBestGrade(sub);
+
+    const subId = `btnSubject${sub.charAt(0).toUpperCase() + sub.slice(1)}`;
+    const btn = document.getElementById(subId);
+    if (btn) {
+      const badge = btn.querySelector('.subject-badge');
+      if (badge) {
+        if (bestGrade === 0) {
+          badge.innerHTML = '<span class="chk-red">감</span><span class="chk-white">독</span><span class="chk-blue">관</span>';
+        } else {
+          badge.textContent = `${bestGrade}등급`;
+        }
+        badge.className = 'subject-badge';
+        badge.classList.add(`grade-${bestGrade}`);
+      }
+    }
+  });
+}
+
+function updateHudLives() {
+  if (!engine) return;
+  const livesContainer = hud.lives;
+  livesContainer.innerHTML = '';
+
+  for (let i = 0; i < engine.maxLives; i++) {
+    const ink = document.createElement('span');
+    ink.className = 'omr-ink';
+    if (i < engine.lives) {
+      ink.classList.add('active');
+    } else {
+      ink.classList.add('lost');
+    }
+    livesContainer.appendChild(ink);
+  }
+}
+
+function showPromotionToast(text) {
+  audio.playPromotion();
+  const banner = document.getElementById('promotionBanner');
+  const bannerText = document.getElementById('promotionText');
+
+  bannerText.textContent = text;
+  banner.classList.add('show');
+
+  setTimeout(() => {
+    banner.classList.remove('show');
+  }, 2500);
+}
+
+// Builds the stage selections window dynamically based on the current subject
+function buildStageSelector() {
+  const container = document.getElementById('stagesContainer');
+  container.innerHTML = '';
+
+  // 1. Render Mock Exam (모의고사) Group at the very top
+  const mockLevels = STAGE_DATA.filter(s => s.type === 'mock_exam');
+  if (mockLevels.length > 0) {
+    const mockSection = document.createElement('div');
+    mockSection.className = 'grade-section';
+
+    const mockTitle = document.createElement('div');
+    mockTitle.className = 'grade-section-title';
+    mockTitle.innerHTML = `<span class="grade-tag">모의고사</span>`;
+    mockSection.appendChild(mockTitle);
+
+    const mockGrid = document.createElement('div');
+    mockGrid.className = 'stage-btn-grid';
+
+    mockLevels.forEach((config, idx) => {
+      const lvl = config.level;
+      const btn = document.createElement('div');
+      btn.className = 'btn-level btn-style1 unlocked'; // Always unlocked for practice
+
+      const cleared = getBestGrade(currentSubject) === 0 || clearedLevels[currentSubject].includes(lvl);
+      if (cleared) {
+        btn.classList.add('cleared');
+      }
+
+      const bestTime = personalBests[currentSubject][lvl];
+      const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">${bestTime.toFixed(3)}s</span>` : '';
+
+      btn.innerHTML = `
+      <span class="lvl-num-small">${idx + 1}</span>
+        <span class="lvl-time-large">${config.showTime}s</span>
+        ${bestTimeText}
+        ${cleared ? '<div class="cleared-postit"></div>' : ''}
+      `;
+
+      btn.addEventListener('click', () => {
+        audio.playClick();
+        currentStageIndex = lvl - 1;
+        navigateTo('game');
+        loadAndStartStage(currentStageIndex);
+      });
+
+      mockGrid.appendChild(btn);
+    });
+
+    mockSection.appendChild(mockGrid);
+    container.appendChild(mockSection);
+  }
+
+  // 2. Render CSAT Grade Blocks (9등급 ~ 1등급)
+  for (let grade = 9; grade >= 1; grade--) {
+    const section = document.createElement('div');
+    section.className = 'grade-section';
+
+    const title = document.createElement('div');
+    title.className = 'grade-section-title';
+    title.innerHTML = `<span class="grade-tag grade-${grade}">${grade}등급</span>`;
+    section.appendChild(title);
+
+    const grid = document.createElement('div');
+    grid.className = 'stage-btn-grid';
+
+    // Select levels for this grade, excluding mock exams
+    const gradeLevels = STAGE_DATA.filter(s => s.grade === grade && s.type !== 'mock_exam');
+    if (gradeLevels.length === 0) continue;
+
+    // Render 3x3 Grid for normal stages (1-9)
+    gradeLevels.forEach(config => {
+      if (config.test) return; // Skip test stage for grid
+
+      const lvl = config.level;
+      const displayStageNum = config.stageNum; // Fix negative number issue
+      const btn = document.createElement('div');
+      btn.className = 'btn-level btn-style1';
+
+      const levelGrade = config.grade;
+      const bestGrade = getBestGrade(currentSubject);
+      const unlocked = isLevelUnlocked(currentSubject, lvl);
+      const cleared = bestGrade === 0 || bestGrade < levelGrade || clearedLevels[currentSubject].includes(lvl);
+
+      if (unlocked) {
+        btn.classList.add('unlocked');
+        if (cleared) {
+          btn.classList.add('cleared');
+        }
+        const bestTime = personalBests[currentSubject][lvl];
+        const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">⚡️ ${bestTime.toFixed(3)}s</span>` : '';
+        btn.innerHTML = `
+        <span class="lvl-num-small">${displayStageNum}</span>
+          <span class="lvl-time-large">${config.showTime}s</span>
+          ${bestTimeText}
+          ${cleared ? '<div class="cleared-postit"></div>' : ''}
+        `;
+
+        // Touch select to play
+        btn.addEventListener('click', () => {
+          audio.playClick();
+          currentStageIndex = lvl - 1;
+          navigateTo('game');
+          loadAndStartStage(currentStageIndex);
+        });
+      } else {
+        btn.classList.add('locked');
+        btn.innerHTML = '🔒';
+      }
+
+      grid.appendChild(btn);
+    });
+
+    section.appendChild(grid);
+
+    // Render 10th Test Stage as a full-width action button below the grid
+    const testConfig = gradeLevels.find(s => s.test);
+    if (testConfig) {
+      const testLvl = testConfig.level;
+      const testBtn = document.createElement('div');
+      testBtn.className = 'btn-test-action btn-style1';
+
+      const testUnlocked = isLevelUnlocked(currentSubject, testLvl);
+      const bestGrade = getBestGrade(currentSubject);
+      const testCleared = bestGrade === 0 || bestGrade < testConfig.grade || clearedLevels[currentSubject].includes(testLvl);
+
+      if (testUnlocked) {
+        testBtn.classList.add('unlocked');
+        if (testCleared) {
+          testBtn.classList.add('cleared');
+        }
+        const testBest = personalBests[currentSubject][testLvl];
+        const testBestText = testBest !== undefined ? ` <span class="test-best">⚡️ 기록: ${testBest.toFixed(3)}s</span>` : '';
+        testBtn.innerHTML = `
+          <span class="test-title">시험</span>
+          <span class="test-time">(제한시간 ${testConfig.showTime}s${testBestText})</span>
+          ${testCleared ? '<div class="cleared-postit"></div>' : ''}
+        `;
+
+        testBtn.addEventListener('click', () => {
+          audio.playClick();
+          currentStageIndex = testLvl - 1;
+          navigateTo('game');
+          loadAndStartStage(currentStageIndex);
+        });
+      } else {
+        testBtn.classList.add('locked');
+        testBtn.innerHTML = '🔒 시험';
+      }
+      section.appendChild(testBtn);
+    }
+
+    container.appendChild(section);
+  }
+}
+
+// --------------------------------------------------------------------------
+// 4. Game Cycle Operations
+// --------------------------------------------------------------------------
+
+// Handles running the 3-second countdown overlay before gameplay starts
+function runCountdownOverlay() {
+  // Reset active countdown schedule
+  if (activeCountdownTimer) {
+    clearInterval(activeCountdownTimer);
+    activeCountdownTimer = null;
+  }
+
+  const overlay = document.getElementById('countdownOverlay');
+  const overlayNumber = overlay.querySelector('span') || overlay; // Animate inner span text
+  overlay.classList.add('show');
+
+  let countdownSec = 3;
+  overlayNumber.textContent = countdownSec;
+  audio.playTick();
+  triggerVibration(10);
+
+  activeCountdownTimer = setInterval(() => {
+    countdownSec--;
+    if (countdownSec > 0) {
+      overlayNumber.textContent = countdownSec;
+      audio.playTick();
+      triggerVibration(10);
+    } else {
+      clearInterval(activeCountdownTimer);
+      activeCountdownTimer = null;
+      overlay.classList.remove('show');
+
+      // Start gameplay loop
+      engine.startStage();
+      audio.startBgm();
+    }
+  }, 1000);
+}
+
+function loadAndStartStage(stageIndex) {
+  if (!engine) return;
+
+  // Cancel active schedules
+  if (activeCountdownTimer) {
+    clearInterval(activeCountdownTimer);
+    activeCountdownTimer = null;
+  }
+  isCountdownPaused = false;
+  engine.stopTimer();
+  closeAllModals();
+
+  if (stageIndex >= STAGE_DATA.length) {
+    // All Clear triggered
+    engine.loadStage(stageIndex, currentSubject); // Will evaluate completion
+    return;
+  }
+
+  currentStageIndex = stageIndex;
+  engine.resetLives();
+  engine.loadStage(stageIndex, currentSubject);
+
+  // Update HUD information
+  const config = STAGE_DATA[stageIndex];
+  const innerStageNum = ((config.stageNum - 1) % 10) + 1;
+  hud.level.textContent = config.test ? '최종 시험' : `${innerStageNum}단계`;
+  hud.grade.textContent = `${config.grade}등급`;
+  hud.grade.className = `game-grade-badge grade-${config.grade}`;
+  hud.targetNumber.textContent = engine.currentTargetValue;
+
+  // Update level description
+  const descEl = document.getElementById('gameDescription');
+  if (descEl) {
+    let descText = '';
+    if (currentSubject === 'second') {
+      const seqStr = (engine && engine.targetSequence) ? engine.targetSequence.join(' ➔ ') : '';
+      descText = `제시된 특수 기호를 올바른 순서대로 터치하세요.\n순서: ${seqStr}`;
+    } else if (config.description) {
+      descText = config.description;
+    } else {
+      // Default descriptions based on subject
+      if (currentSubject === 'korean') {
+        descText = '제시된 한글을 사전 순서대로 터치하세요.\n예시) 가나다...';
+      } else if (currentSubject === 'math') {
+        descText = '제시된 숫자를 크기가 작은 순서대로 터치하세요.\n예시) 123...';
+      } else if (currentSubject === 'english') {
+        descText = '제시된 알파벳을 사전 순서대로 터치하세요.\n예시) abc...ABC...';
+      }
+    }
+    descEl.textContent = `${config.level}. ${descText}`;
+  }
+
+
+  // Set labels
+  let modeName = '기본 고정';
+  if (config.mode === 'contiguous_random') modeName = '연속 랜덤';
+  else if (config.mode === 'random_spread') {
+    modeName = config.gridSize === 5 ? '무작위 분포 + 위치 랜덤' : '무작위 분포';
+  }
+  hud.mode.textContent = modeName;
+  hud.timerText.textContent = `${config.showTime.toFixed(3)}s`;
+  hud.timerBar.style.transform = 'scaleX(1)';
+  hud.timerBar.className = 'timer-fill';
+
+  updateHudLives();
+
+  // Run the countdown overlay
+  runCountdownOverlay();
+}
+
+// --------------------------------------------------------------------------
+// 5. Button Click bindings & Init
+// --------------------------------------------------------------------------
+document.addEventListener('DOMContentLoaded', async () => {
+  // 1. Fetch configurations & local records first
+  await loadStages();
+  loadClearedLevels();
+
+  // Initialize history state to home
+  if (!history.state) {
+    history.replaceState({ screen: 'home' }, '');
+  }
+
+  // 2. Initialize Game Engine
+  engine = new GameEngine({
+    gridContainer: gridContainer,
+    stageList: STAGE_DATA,
+
+    onStateChange: (state) => {
+      console.log(`Engine State: ${state}`);
+      if (state === 'memorize') {
+        hud.targetNumber.textContent = '암기 중...';
+        hud.targetNumber.style.opacity = '0.5';
+      } else if (state === 'input') {
+        hud.targetNumber.style.opacity = '1';
+      }
+    },
+
+    onTick: (percentage, msRemaining) => {
+      hud.timerBar.style.transform = `scaleX(${percentage / 100})`;
+      hud.timerText.textContent = `${(msRemaining / 1000).toFixed(3)}s`;
+
+      if (percentage > 50) {
+        hud.timerBar.className = 'timer-fill';
+      } else if (percentage > 25) {
+        hud.timerBar.className = 'timer-fill warning';
+      } else {
+        hud.timerBar.className = 'timer-fill critical';
+      }
+    },
+
+    onMemorizeEnd: () => {
+      hud.targetNumber.textContent = engine.currentTargetValue;
+      hud.timerText.textContent = '터치 시작!';
+      hud.timerBar.style.transform = 'scaleX(0)'; // Drain timer completely
+      audio.playTick(); // Play alert tick
+    },
+
+    onTileTapSuccess: (value, tileEl) => {
+      audio.playClick();
+      triggerVibration(15);
+      hud.targetNumber.textContent = engine.currentTargetValue || 'Clear!';
+    },
+
+    onTileTapFail: (value, expected, tileEl) => {
+      audio.playWrong();
+      triggerVibration([100, 50, 100]);
+      gridContainer.classList.add('shake-flash');
+      setTimeout(() => {
+        gridContainer.classList.remove('shake-flash');
+      }, 220);
+
+      const isGameOver = engine.deductLife();
+      updateHudLives();
+    },
+
+    onStageClear: (config, clearTimeSec) => {
+      audio.playSuccess();
+      triggerVibration([50, 30, 50, 30, 100]);
+
+      saveClearedLevel(currentSubject, config.level);
+      updateHomeBestText();
+
+      // Check and save personal best record
+      let isNewRecord = false;
+      const lvl = config.level;
+      const prevBest = personalBests[currentSubject][lvl];
+      if (prevBest === undefined || clearTimeSec < prevBest) {
+        personalBests[currentSubject][lvl] = clearTimeSec;
+        localStorage.setItem(`csat_record_${currentSubject}`, JSON.stringify(personalBests[currentSubject]));
+        isNewRecord = true;
+      }
+
+      // Update HUD to show clear time during the success state transition
+      hud.targetNumber.textContent = isNewRecord ? '신기록!' : '통과!';
+      hud.timerText.textContent = isNewRecord ? `👑 ${clearTimeSec.toFixed(3)}s` : `${clearTimeSec.toFixed(3)}s`;
+
+      if (config.test && config.grade === 1) {
+        // Level 90: All Clear!
+        audio.stopBgm();
+        audio.playPromotion();
+        const stagesCountEl = document.getElementById('allClearStagesCount');
+        if (stagesCountEl) {
+          stagesCountEl.textContent = `${STAGE_DATA.length} / ${STAGE_DATA.length}`;
+        }
+        const descriptionEl = document.querySelector('#modalAllClear .modal-description');
+        if (descriptionEl) {
+          descriptionEl.innerHTML = `축하합니다! 1등급 최종 시험을 통과하여 감독관으로 임명되었습니다!<br><br>최종 시험 기록: <strong>${clearTimeSec.toFixed(3)}s</strong>${isNewRecord ? ' <span style="color: var(--color-accent);">👑 신기록!</span>' : ''}`;
+        }
+        showModal('allclear');
+        return;
+      }
+
+      // Normal stage or promotional test (level 1-89)
+      if (config.test) {
+        const promotedGrade = config.grade - 1;
+        if (promotedGrade >= 1) {
+          showPromotionToast(`${promotedGrade}등급 승급 달성!`);
+        }
+      }
+
+      // Populate Success Modal Data
+      document.getElementById('successClearTime').textContent = `${clearTimeSec.toFixed(3)}s`;
+      const bestTime = personalBests[currentSubject][lvl];
+      document.getElementById('successBestTime').textContent = `${bestTime.toFixed(3)}s`;
+
+      const descEl = document.getElementById('successDesc');
+      if (descEl) {
+        descEl.innerHTML = isNewRecord
+          ? '👑 <strong style="color: var(--color-accent);">개인 최고 기록을 경신했습니다!</strong>'
+          : '제한시간 안에 모든 문항을 마킹했습니다.';
+      }
+
+      // Configure next stage index to load
+      const nextLevelNum = config.level + 1;
+      const nextBtn = document.getElementById('btnSuccessNext');
+      if (nextLevelNum <= STAGE_DATA.length) {
+        nextBtn.style.display = 'block';
+        nextStageIndexToLoad = nextLevelNum - 1;
+      } else {
+        nextBtn.style.display = 'none';
+      }
+
+      // Show the Success Modal with a short delay to let the user see the board
+      setTimeout(() => {
+        showModal('success');
+      }, 800);
+    },
+
+    onTimeout: () => {
+      // Memorize phase time limit exceeded
+      triggerVibration([120, 60, 120]);
+      gridContainer.classList.add('shake-flash');
+      setTimeout(() => {
+        gridContainer.classList.remove('shake-flash');
+      }, 220);
+
+      const isGameOver = engine.deductLife();
+      updateHudLives();
+
+      if (!isGameOver) {
+        audio.playWrong();
+        setTimeout(() => {
+          loadAndStartStage(currentStageIndex);
+        }, 1000);
+      }
+    },
+
+    onGameOver: () => {
+      audio.stopBgm();
+      audio.playGameOver();
+      triggerVibration([200, 100, 200, 100, 400]);
+
+      const finalStageNum = STAGE_DATA[currentStageIndex].stageNum;
+      const finalGrade = STAGE_DATA[currentStageIndex].grade;
+
+      const innerStageNum = ((finalStageNum - 1) % 10) + 1;
+      const stageText = innerStageNum === 10 ? '최종' : String(innerStageNum);
+
+      const endGradeEl = document.getElementById('endGrade');
+      endGradeEl.textContent = `${finalGrade}등급`;
+      endGradeEl.className = `result-val highlight grade-${finalGrade}`;
+      document.getElementById('endLevel').textContent = stageText;
+
+      showModal('gameover');
+    },
+
+    onAllClear: () => {
+      audio.stopBgm();
+      audio.playPromotion();
+      const stagesCountEl = document.getElementById('allClearStagesCount');
+      if (stagesCountEl) {
+        stagesCountEl.textContent = `${STAGE_DATA.length} / ${STAGE_DATA.length}`;
+      }
+      showModal('allclear');
+    }
+  });
+
+  // Restore records and construct layouts
+  updateHomeBestText();
+
+  // Subject Area button click bindings
+  const subjectButtons = ['korean', 'math', 'english', 'second'];
+  subjectButtons.forEach(sub => {
+    const subId = `btnSubject${sub.charAt(0).toUpperCase() + sub.slice(1)}`;
+    document.getElementById(subId).addEventListener('click', () => {
+      audio.playClick();
+      currentSubject = sub;
+
+      // Update stages screen header dynamically
+      document.getElementById('stagesTitle').textContent = `${SUBJECTS[sub]}`;
+
+      // Update best record on stages screen
+      const bestGrade = getBestGrade(sub);
+      const bestRecordEl = document.getElementById('stagesBestRecord');
+      if (bestGrade === 0) {
+        bestRecordEl.textContent = `감독관`;
+        bestRecordEl.classList.add('supervisor-master');
+      } else {
+        bestRecordEl.textContent = `${bestGrade}등급`;
+        bestRecordEl.classList.remove('supervisor-master');
+        bestRecordEl.classList.add(`grade-${bestGrade}`);
+      }
+
+      buildStageSelector();
+      navigateTo('stages');
+    });
+  });
+
+  // Quit Game Action
+  document.getElementById('btnQuit').addEventListener('click', () => {
+    audio.playClick();
+    showModal('quitConfirm');
+  });
+
+  // Quit Confirm Modal Button bindings
+  document.getElementById('btnQuitYes').addEventListener('click', () => {
+    audio.playClick();
+    closeAllModals();
+    window.close();
+    setTimeout(() => {
+      showModal('quitWarn');
+    }, 100);
+  });
+
+  document.getElementById('btnQuitNo').addEventListener('click', () => {
+    audio.playClick();
+    closeAllModals();
+  });
+
+  document.getElementById('btnQuitWarnOk').addEventListener('click', () => {
+    audio.playClick();
+    closeAllModals();
+  });
+
+  // Back from level selector
+  document.getElementById('btnStagesBack').addEventListener('click', () => {
+    audio.playClick();
+    navigateTo('home');
+  });
+
+  // Game active control actions
+  document.getElementById('btnGamePause').addEventListener('click', () => {
+    audio.playClick();
+    engine.pause();
+    audio.stopBgm();
+    showModal('pause');
+  });
+
+  document.getElementById('btnResume').addEventListener('click', () => {
+    audio.playClick();
+    if (isCountdownPaused) {
+      isCountdownPaused = false;
+      closeAllModals();
+      runCountdownOverlay();
+    } else {
+      closeAllModals();
+      engine.resume();
+      audio.startBgm();
+    }
+  });
+
+  // Pause menu quit button
+  document.getElementById('btnPauseQuit').addEventListener('click', () => {
+    audio.playClick();
+    navigateTo('stages');
+  });
+
+  // Retry level actions
+  document.getElementById('btnRetry').addEventListener('click', () => {
+    audio.playClick();
+    closeAllModals();
+    loadAndStartStage(currentStageIndex);
+  });
+
+  document.getElementById('btnGameOverHome').addEventListener('click', () => {
+    audio.playClick();
+    closeAllModals();
+    navigateTo('stages');
+  });
+
+  document.getElementById('btnSuccessNext').addEventListener('click', () => {
+    audio.playClick();
+    closeAllModals();
+    if (nextStageIndexToLoad !== null) {
+      loadAndStartStage(nextStageIndexToLoad);
+    }
+  });
+
+  document.getElementById('btnSuccessHome').addEventListener('click', () => {
+    audio.playClick();
+    closeAllModals();
+    navigateTo('stages');
+  });
+
+  document.getElementById('btnAllClearHome').addEventListener('click', () => {
+    audio.playClick();
+    closeAllModals();
+    navigateTo('home');
+  });
+
+  // Settings closure
+  document.getElementById('btnSettingsClose').addEventListener('click', () => {
+    audio.playClick();
+    closeAllModals();
+  });
+
+  document.getElementById('btnSettings').addEventListener('click', () => {
+    audio.playClick();
+    showModal('settings');
+  });
+
+  // Audio switch triggers
+  document.getElementById('toggleBgm').addEventListener('change', (e) => {
+    audio.setBgmEnabled(e.target.checked);
+  });
+
+  document.getElementById('toggleSfx').addEventListener('change', (e) => {
+    audio.setSfxEnabled(e.target.checked);
+  });
+
+  // WebView screen zoom/double-tap defense helper
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 1) {
+      e.preventDefault(); // Defend multi-tap zooms
+    }
+  }, { passive: false });
+
+  // 6. Hide loading overlay after both DOM/data is ready AND fonts are fully loaded
+  const loadingOverlay = document.getElementById('loadingOverlay');
+  if (loadingOverlay) {
+    try {
+      // Force the browser to immediately preload our custom fonts to prevent lazy-load "ttadak" jumps
+      await Promise.all([
+        document.fonts.load('12px "Nanum Pen Script"'),
+        document.fonts.load('12px "Gaegu"'),
+        document.fonts.load('12px "Outfit"'),
+        document.fonts.load('12px "Share Tech Mono"')
+      ]);
+      // Double check that all document fonts are completely ready
+      await document.fonts.ready;
+    } catch (e) {
+      console.warn('Font preloading failed:', e);
+    }
+    loadingOverlay.classList.add('fade-out');
+    setTimeout(() => {
+      loadingOverlay.style.display = 'none';
+    }, 450);
+  }
+});

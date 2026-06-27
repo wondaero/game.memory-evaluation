@@ -1,0 +1,2051 @@
+/* CSAT Physical Time-Attack Stylesheet */
+
+@font-face {
+  font-family: 'Nanum Pen Script';
+  src: url('fonts/NanumPenScript-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Gaegu';
+  src: url('fonts/Gaegu-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Gaegu';
+  src: url('fonts/Gaegu-Bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Outfit';
+  src: url('fonts/Outfit.woff') format('woff');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Share Tech Mono';
+  src: url('fonts/ShareTechMono-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* 9등급 ~ 1등급 단색 고대비 배열 (Chalkboard style: custom grouped colors) */
+  /* 789 흰색 */
+  --chk-white: #ffffffd9;
+  --chk-blue: #80deea;
+  --chk-red: #ff8a8a;
+  --chk-yellow: #fff59d;
+  --chk-green: #a5d6a7;
+
+  /* Dynamic Color Palette (Chalkboard theme) */
+  --bg-app: #183e26;
+  /* Deep matte chalkboard green */
+  --bg-card: rgba(26, 62, 38, 0.85);
+  /* Slightly darker chalkboard green for cards */
+  --bg-card-border: rgba(255, 255, 255, 0.15);
+
+  --color-primary: #fff;
+  /* Main chalk text is white */
+  --color-primary-light: #fff;
+
+  --color-accent: #fff176;
+  /* Yellow chalk */
+  --color-success: #81c784;
+  /* Green chalk */
+  --color-error: #ff8a80;
+  /* Red/pink chalk */
+
+  --text-main: rgba(255, 255, 255, 0.95);
+  --text-muted: rgba(255, 255, 255, 0.7);
+  --text-dim: rgba(255, 255, 255, 0.4);
+
+  --font-display: 'Gaegu', 'Outfit', 'Noto Sans KR', sans-serif;
+  --font-mono: 'Gaegu', monospace;
+  --font-chalk: 'Nanum Pen Script', 'Gaegu', cursive;
+
+  --shadow-glow: 0 0 10px rgba(255, 255, 255, 0.25);
+  --shadow-glow-accent: 0 0 10px rgba(255, 241, 118, 0.35);
+  --shadow-glow-success: 0 0 10px rgba(129, 199, 132, 0.4);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 0. Core Page / Mobile WebView Defaults                                     */
+/* -------------------------------------------------------------------------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body,
+html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  font-family: var(--font-display);
+  touch-action: none;
+  /* Block browser gestures entirely */
+}
+
+/* Safe Area Inset constraints for iOS/Android WebView wrapper */
+.app-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 480px;
+  /* Centered mobile frame for desktop testing */
+  margin: 0 auto;
+  overflow: hidden;
+  background: radial-gradient(circle, #204c32 0%, #13321f 100%);
+  border: 14px solid #5a3821;
+  border-bottom: 24px solid #482c19;
+  /* Wooden chalk tray */
+  border-radius: 8px;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.75), 0 10px 25px rgba(0, 0, 0, 0.4);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Hide wooden frame by blending it into the wall when modal is open */
+.app-viewport:has(.modal-overlay.active) {
+  border-color: #f4f0e6;
+  border-bottom-color: #f4f0e6;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: unset;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 1. Screen Architecture                                                    */
+/* -------------------------------------------------------------------------- */
+.screen {
+  position: absolute;
+  top: env(safe-area-inset-top, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.96);
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 24px;
+}
+
+.screen.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.screen-stage {
+  background: var(--bg-app);
+}
+
+.screen-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: var(--bg-app);
+  justify-content: center;
+  align-items: center;
+  height: 60px;
+  z-index: 100;
+  border-bottom: 1px solid #ffffff0d;
+  box-shadow: 0 10px 30px var(--bg-app);
+}
+
+.screen-header h2 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+
+
+.btn-back {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 1.5rem;
+  cursor: pointer;
+  width: 60px;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 101;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. Home Screen Styling                                                    */
+/* -------------------------------------------------------------------------- */
+.screen-home {
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  padding-top: 60px;
+  padding-bottom: 20px;
+}
+
+.logo-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.badge-suneung {
+  background: transparent;
+  border: 1.5px dashed rgba(255, 255, 255, 0.45);
+  color: var(--color-accent);
+  padding: 4px 14px;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 20px;
+  text-shadow: 0 0 4px rgba(255, 241, 118, 0.3);
+}
+
+.game-title {
+  font-family: var(--font-chalk);
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: 20px;
+  margin-bottom: 24px;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.4), 0 1px 1px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+  transform: rotate(-2deg);
+}
+
+.chalk-duty {
+  position: absolute;
+  bottom: 10px;
+  right: 16px;
+  font-family: var(--font-chalk);
+  font-size: 1.4rem;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.15;
+  text-align: right;
+  transform: rotate(-6deg);
+  pointer-events: none;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.3);
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.stats-card {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.12);
+  border: 2px dashed rgba(255, 255, 255, 0.2);
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.4);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--color-primary-light);
+}
+
+.menu-buttons {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. Button Design (Premium Micro-animations)                                */
+/* -------------------------------------------------------------------------- */
+.btn {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-chalk);
+  transition: transform 0.1s ease, filter 0.2s ease, box-shadow 0.2s ease;
+  position: relative;
+  max-width: 240px;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.4);
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn-style1 {
+  position: relative;
+}
+
+.btn-style1:after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: inline-block;
+  vertical-align: top;
+  background: url(style-rect-white.svg) no-repeat center/100% 100%;
+  /* transform: rotate(-4deg); */
+}
+
+.btn-primary {
+  color: var(--chk-white);
+  border: 0;
+  background: 0;
+}
+
+.btn-primary:active {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.btn-glow::after {
+  display: none;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-main);
+  border: 2px dashed rgba(255, 255, 255, 0.45);
+}
+
+.btn-secondary:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 4. Level Select Grid (Clean, Responsive)                                   */
+/* -------------------------------------------------------------------------- */
+.stages-scroll-container {
+  padding-top: 50px;
+  overflow-y: auto;
+  padding-bottom: 24px;
+}
+
+/* Hide scrollbar for clean webview UI */
+.stages-scroll-container::-webkit-scrollbar {
+  display: none;
+}
+
+.grade-section {
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px dashed #ffffff33;
+}
+
+.grade-section-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.grade-section-title .grade-tag {
+  font-size: 1.5rem;
+}
+
+.grade-tag {
+  color: var(--color-primary-light);
+}
+
+.stage-btn-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.btn-level {
+  aspect-ratio: 1;
+  background: rgba(255, 255, 255, 0.015);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease;
+  font-family: var(--font-display);
+}
+
+.lvl-time-large {
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-family: var(--font-mono);
+  color: var(--text-main);
+}
+
+.lvl-num-small {
+  font-size: 0.75rem;
+  opacity: 0.6;
+  font-weight: 700;
+  position: absolute;
+  top: 5px;
+  left: 5px;
+}
+
+.lvl-best-time {
+  font-size: 0.65rem;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.test-best {
+  color: var(--color-accent);
+  font-weight: bold;
+  margin-left: 8px;
+}
+
+.btn-level.unlocked {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.btn-level.locked {
+  opacity: 0.15;
+  cursor: not-allowed;
+}
+
+/* Force level button text elements to stack on top of the post-it */
+.btn-level .lvl-num-small,
+.btn-level .lvl-time-large,
+.btn-level .lvl-best-time {
+  position: relative;
+  z-index: 2;
+  transition: color 0.2s ease;
+}
+
+/* Post-it Sticker Style for Cleared Stages */
+.cleared-postit {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  background: url('post-it.svg') no-repeat center;
+  background-size: 100% 100%;
+  z-index: 1;
+  pointer-events: none;
+  /* click-through to button */
+}
+
+/* Hide default white chalk outline box when cleared */
+/* .btn-level.cleared:after {
+  display: none;
+} */
+
+/* Make text dark gray (charcoal pencil color) on yellow post-it notes for excellent contrast */
+.btn-level.cleared .lvl-num-small,
+.btn-level.cleared .lvl-time-large,
+.btn-level.cleared .lvl-best-time {
+  color: #2b3a42;
+  /* charcoal pencil */
+  text-shadow: none;
+}
+
+/* Full-width final test button */
+.btn-test-action {
+  margin-top: 12px;
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 6px;
+  font-weight: 700;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  font-family: var(--font-chalk);
+  transition: all 0.2s ease;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  font-size: 1.4rem;
+  color: var(--chk-yellow);
+}
+
+.btn-test-action:after {
+  background: url(style-rect-yellow.svg) no-repeat center/100% 100%;
+}
+
+.btn-test-action.locked {
+  background: rgba(255, 255, 255, 0.015);
+  border: 1.5px dashed rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.3);
+  cursor: not-allowed;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0.2;
+}
+
+.btn-test-action.unlocked {
+  cursor: pointer;
+}
+
+.btn-test-action.unlocked:active {
+  background: rgba(255, 138, 128, 0.18);
+  transform: scale(0.98);
+}
+
+.btn-test-action.unlocked .test-title {
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
+}
+
+.btn-test-action.unlocked .test-time {
+  font-size: 0.95rem;
+  opacity: 0.9;
+  font-family: var(--font-mono);
+  background: rgba(0, 0, 0, 0.25);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.btn-test-action.unlocked.cleared {}
+
+.btn-test-action.unlocked.cleared .test-time {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 5. Game Screen & Board                                                     */
+/* -------------------------------------------------------------------------- */
+.screen-game {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 48px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.game-grade-badge {
+  background: var(--color-primary);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-glow);
+}
+
+.game-level-tag {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lives-container {
+  display: none;
+}
+
+/* Game Play Screen Description text */
+.game-description {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+  background: rgba(18, 22, 33, 0.7);
+  border-left: 3px solid var(--color-accent);
+  padding: 10px 14px;
+  margin: 0 0 16px 0;
+  border-radius: 4px 10px 10px 4px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  word-break: keep-all;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+  white-space: pre-wrap;
+}
+
+/* Question Sequence Bar for Special Characters */
+.question-container {
+  display: none;
+  /* Shown dynamically via JS */
+  align-items: center;
+  background: rgba(18, 22, 33, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 10px 16px;
+  margin: 0 0 16px 0;
+  width: 100%;
+  gap: 12px;
+  box-shadow: var(--shadow-glow);
+}
+
+.question-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+
+.question-sequence {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  /* Firefox */
+  width: 100%;
+}
+
+.question-sequence::-webkit-scrollbar {
+  display: none;
+  /* Safari and Chrome */
+}
+
+.question-item {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  font-size: 1.05rem;
+  font-weight: bold;
+  color: var(--text-main);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-shrink: 0;
+}
+
+/* Question item states */
+.question-item.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary-light);
+  box-shadow: 0 0 10px rgba(79, 70, 229, 0.5);
+  transform: scale(1.15);
+}
+
+.question-item.cleared {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: var(--color-success);
+  color: var(--color-success);
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+.question-arrow {
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+/* OMR Red Pen Mark Indicator for lives */
+.omr-ink {
+  width: 14px;
+  height: 18px;
+  border: 1px dashed rgba(239, 68, 68, 0.3);
+  background: transparent;
+  position: relative;
+  transition: transform 0.2s ease;
+}
+
+.omr-ink.active::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  background-color: var(--color-error);
+  /* OMR red pen color */
+  border-radius: 2px;
+}
+
+.omr-ink.lost {
+  opacity: 0.2;
+  transform: scale(0.9);
+}
+
+.btn-pause {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+/* Main Game Board container (OMR Paper aesthetic) */
+.game-board-container {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.15);
+  border: 2px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  margin: 16px 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+/* OMR grid line backdrop decoration */
+.omr-pattern {
+  display: none;
+}
+
+/* Grid Board */
+.grid-board {
+  display: grid;
+  gap: 10px;
+  width: 90%;
+  aspect-ratio: 1;
+  max-width: 320px;
+  max-height: 320px;
+  transition: all 0.3s ease;
+}
+
+/* Tile styling: Heavy GPU optimized (transform & opacity only) */
+.game-tile {
+  background: rgba(255, 255, 255, 0.015);
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.95);
+  cursor: pointer;
+  transform: translateZ(0);
+  /* Force GPU Layer */
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+  will-change: transform, background-color, border-color;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.3);
+}
+
+/* 3x3 Text sizes */
+.grid-board[style*="repeat(3"] .game-tile {
+  font-size: 2.2rem;
+}
+
+/* 4x4 Text sizes */
+.grid-board[style*="repeat(4"] .game-tile {
+  font-size: 1.8rem;
+}
+
+/* 5x5 Text sizes */
+.grid-board[style*="repeat(5"] .game-tile {
+  font-size: 1.4rem;
+}
+
+.game-tile.active {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* Click/Touch Feedback scale down */
+.game-tile.active:active {
+  transform: scale(0.9) translateZ(0);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.game-tile.clicked {
+  background: rgba(129, 199, 132, 0.08);
+  border-color: rgba(129, 199, 132, 0.4);
+  color: #81c784;
+  font-weight: 700;
+  cursor: default;
+  pointer-events: none;
+  transform: scale(0.95) translateZ(0);
+  text-shadow: 0 0 4px rgba(129, 199, 132, 0.5);
+}
+
+.game-tile.covered {
+  background: rgba(0, 0, 0, 0.2);
+  border-color: rgba(255, 255, 255, 0.2);
+  border-style: solid;
+  color: transparent;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+}
+
+.game-tile.covered:active {
+  transform: scale(0.93) translateZ(0);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.game-tile.wrong {
+  background: rgba(255, 138, 128, 0.12);
+  border-color: #ff8a80;
+  color: #ff8a80;
+  text-shadow: 0 0 6px rgba(255, 138, 128, 0.4);
+  opacity: 1;
+  transform: scale(0.95) translateZ(0);
+}
+
+
+
+/* -------------------------------------------------------------------------- */
+/* 6. Precision GPU-Optimized Timer & HUD                                     */
+/* -------------------------------------------------------------------------- */
+.game-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.target-indicator {
+  display: none;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.target-value {
+  font-family: var(--font-mono);
+  font-size: 1.8rem;
+  color: var(--color-primary-light);
+  margin-left: 6px;
+  text-shadow: 0 0 10px rgba(129, 140, 248, 0.3);
+}
+
+.timer-wrapper {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  padding: 12px;
+  border-radius: 12px;
+}
+
+.timer-labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.mode-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.timer-text {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.timer-track {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 100px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Timer Fill - Optimized using transform: scaleX for sub-60fps smooth rendering */
+.timer-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--color-success);
+  transform-origin: left center;
+  transform: scaleX(1) translateZ(0);
+  /* GPU accelerated scale instead of width layout reflow */
+  transition: background-color 0.2s ease;
+}
+
+.timer-fill.warning {
+  background: var(--color-accent);
+}
+
+.timer-fill.critical {
+  background: var(--color-error);
+}
+
+/* Countdown big display overlay */
+.countdown-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(8, 10, 15, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 10;
+}
+
+.countdown-overlay.show {
+  opacity: 1;
+  animation: bounceScale 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) infinite;
+}
+
+.countdown-overlay span {
+  font-size: 5rem;
+  font-weight: 800;
+  color: var(--text-main);
+  transform: scale(1);
+  display: inline-block;
+}
+
+@keyframes bounceScale {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.2;
+  }
+
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1.0);
+    opacity: 1;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* 7. Modal Designs                                                           */
+/* -------------------------------------------------------------------------- */
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #f4f0e6;
+  /* Soft warm beige classroom wall */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 100;
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 16px;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-content {
+  position: relative;
+  margin-top: 50px;
+  /* Space for the nail and rope above */
+  background: #183e26;
+  /* Chalkboard green slate */
+  border: 6px solid #5a3821;
+  /* Wood frame */
+  border-radius: 8px;
+  padding: 24px 16px;
+  width: 100%;
+  text-align: center;
+  transform: translateY(20px);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+  font-family: var(--font-chalk);
+}
+
+.modal-content::before {
+  content: '';
+  position: absolute;
+  top: -50px;
+  /* Rope triangle height */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 50px;
+  /* SVG drawing of the rope triangle and the nail */
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='50' viewBox='0 0 100 50'><path d='M50,8 L10,48 M50,8 L90,48' stroke='%238d6e63' stroke-width='3' stroke-linecap='round' stroke-dasharray='1.5 2' fill='none'/><circle cx='50' cy='8' r='5' fill='%2378909c'/><circle cx='50' cy='8' r='2' fill='%2337474f'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+  z-index: -1;
+  /* Draws behind the wood frame */
+}
+
+.modal-overlay.active .modal-content {
+  transform: translateY(0);
+}
+
+.modal-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.4);
+}
+
+.modal-description {
+  font-size: 1.3rem;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+  line-height: 1.4;
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.modal-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid var(--chk-white);
+  padding-top: 20px;
+}
+
+.alert-icon {
+  font-size: 2.5rem;
+  margin-bottom: 16px;
+}
+
+.alert-text-wrong {
+  color: var(--color-error);
+}
+
+.alert-text-success {
+  color: #10b981;
+}
+
+.result-stats {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.result-val {
+  color: var(--text-main);
+  font-weight: 700;
+  border-radius: 80px;
+  padding: 6px 8px;
+}
+
+.result-val.highlight {
+  color: var(--color-accent);
+}
+
+/* Premium All-Clear Glow */
+.allclear-glow {
+  box-shadow: 0 0 40px rgba(245, 158, 11, 0.15);
+  border-color: rgba(245, 158, 11, 0.25);
+}
+
+.text-rainbow {
+  background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6, #3b82f6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 900;
+}
+
+/* Settings elements */
+.setting-list {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.setting-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 75%;
+}
+
+.setting-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.setting-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Custom switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.1);
+  transition: .2s;
+  border-radius: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .2s;
+  border-radius: 50%;
+}
+
+input:checked+.slider {
+  background-color: var(--color-primary);
+}
+
+input:checked+.slider:before {
+  transform: translateX(20px);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 8. Promotion Toast Banner                                                  */
+/* -------------------------------------------------------------------------- */
+.promotion-banner {
+  position: absolute;
+  top: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-50px);
+  background: linear-gradient(135deg, #1b2130, #121620);
+  border: 1px solid var(--color-accent);
+  padding: 12px 24px;
+  border-radius: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  z-index: 200;
+  box-shadow: var(--shadow-glow-accent);
+  pointer-events: none;
+  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.promotion-banner.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.banner-badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.banner-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+/* Shake Flash animation for tap failures */
+.shake-flash {
+  animation: shakeFlash 0.22s ease;
+}
+
+@keyframes shakeFlash {
+  0% {
+    transform: translateX(0) translateZ(0);
+    filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.4));
+  }
+
+  20% {
+    transform: translateX(-8px) translateZ(0);
+  }
+
+  40% {
+    transform: translateX(6px) translateZ(0);
+  }
+
+  60% {
+    transform: translateX(-4px) translateZ(0);
+  }
+
+  80% {
+    transform: translateX(2px) translateZ(0);
+  }
+
+  100% {
+    transform: translateX(0) translateZ(0);
+  }
+}
+
+/* Floating Settings Gear */
+.btn-settings-gear {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 1.4rem;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.2s ease;
+  z-index: 10;
+  font-family: var(--font-chalk);
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.2);
+}
+
+.btn-settings-gear:active {
+  color: #fff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+  transform: scale(0.95);
+}
+
+.btn-subject-chalk {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-chalk);
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 6px 0;
+  width: 100%;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.btn-subject-chalk:active {
+  color: #fff;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+  transform: scale(1.05);
+}
+
+.btn-quit-chalk {
+  background: transparent;
+  border: none;
+  color: rgba(255, 138, 128, 0.8);
+  font-family: var(--font-chalk);
+  font-size: 2.1rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 6px 0;
+  width: 100%;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-shadow: 0 0 2px rgba(255, 138, 128, 0.3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.btn-quit-chalk:active {
+  color: #ff8a80;
+  text-shadow: 0 0 8px rgba(255, 138, 128, 0.7);
+  transform: scale(1.05);
+}
+
+/* CSAT Subject Buttons */
+.btn-subject {
+  background: rgba(255, 255, 255, 0.015);
+  color: var(--text-main);
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  font-family: var(--font-chalk);
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-align: left;
+  padding-left: 20px;
+  display: flex;
+  align-items: center;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 3px rgba(255, 255, 255, 0.2), inset 0 0 2px rgba(255, 255, 255, 0.1);
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.3);
+}
+
+.btn-subject:active {
+  transform: scale(0.97);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.5), inset 0 0 3px rgba(255, 255, 255, 0.3);
+}
+
+.subject-name {
+  position: relative;
+}
+
+/* Subject Badges (Grades) */
+.subject-badge {
+  font-size: 1.2rem;
+  border-radius: 4px;
+  border: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  line-height: 28px;
+  position: relative;
+  background: transparent;
+  box-shadow: none;
+}
+
+.subject-badge:after {
+  content: url(icon-check.svg);
+  display: inline-block;
+  vertical-align: top;
+  position: absolute;
+  bottom: -30px;
+  left: -18px;
+  transform: rotate(40deg) scale(0.8);
+}
+
+/* Specific home page badge text/border colors */
+.subject-badge.grade-1,
+.subject-badge.grade-2,
+.subject-badge.grade-3 {
+  color: #ff8a8a;
+}
+
+.subject-badge.grade-4,
+.subject-badge.grade-5,
+.subject-badge.grade-6 {
+  color: #80deea;
+}
+
+.subject-badge.grade-7,
+.subject-badge.grade-8,
+.subject-badge.grade-9 {
+  color: var(--chk-white);
+}
+
+.subject-badge.grade-0 {
+  /* Only text colors from children are utilized */
+}
+
+/* Supervisor Syllable Colors */
+.chk-red {
+  color: #ff8a8a;
+  text-shadow: 0 0 2px rgba(255, 138, 128, 0.4);
+}
+
+.chk-white {
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.4);
+}
+
+.chk-blue {
+  color: #80deea;
+  text-shadow: 0 0 2px rgba(77, 208, 225, 0.4);
+}
+
+
+/* --- Grade Color Themes (Applies to Badges and Unlocked Buttons) --- */
+
+/* 1등급: Red with Neon Glow */
+.grade-1 {
+  border-color: var(--color-grade-1);
+  color: #fff;
+}
+
+.subject-badge.grade-1,
+.game-grade-badge.grade-1,
+.result-val.grade-1 {
+  background: var(--color-grade-1);
+  color: white;
+  border-color: var(--color-grade-1);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.btn-level.unlocked.grade-1 {
+  background: rgba(255, 59, 48, 0.08);
+}
+
+.btn-level.unlocked.grade-1 .lvl-time-large,
+.btn-test-action.unlocked.grade-1 .test-title {
+  color: var(--color-grade-1);
+}
+
+/* 2등급: 주황 (Orange) */
+.grade-2 {
+  border-color: var(--color-grade-2);
+  color: #fff;
+}
+
+.btn-level.unlocked.grade-2 {
+  background: rgba(255, 149, 0, 0.08);
+}
+
+.btn-level.unlocked.grade-2 .lvl-time-large,
+.btn-test-action.unlocked.grade-2 .test-title {
+  color: var(--color-grade-2);
+}
+
+/* 3등급: 노랑 (Yellow) */
+.grade-3 {
+  border-color: var(--color-grade-3);
+  color: #fff;
+}
+
+.btn-level.unlocked.grade-3 {
+  background: rgba(255, 204, 0, 0.08);
+}
+
+.btn-level.unlocked.grade-3 .lvl-time-large,
+.btn-test-action.unlocked.grade-3 .test-title {
+  color: var(--color-grade-3);
+}
+
+/* 4등급: 청록 (Cyan / Teal) */
+.grade-4 {
+  border-color: var(--color-grade-4);
+  color: #fff;
+}
+
+.btn-level.unlocked.grade-4 {
+  background: rgba(0, 199, 190, 0.08);
+}
+
+.btn-level.unlocked.grade-4 .lvl-time-large,
+.btn-test-action.unlocked.grade-4 .test-title {
+  color: var(--color-grade-4);
+}
+
+/* 5등급: 갈색 (Brown / Cocoa) */
+.grade-5 {
+  border-color: var(--color-grade-5);
+  color: #fff;
+}
+
+.btn-level.unlocked.grade-5 {
+  background: rgba(160, 106, 66, 0.08);
+}
+
+.btn-level.unlocked.grade-5 .lvl-time-large,
+.btn-test-action.unlocked.grade-5 .test-title {
+  color: var(--color-grade-5);
+}
+
+/* 6등급: 초록 (Green) */
+.grade-6 {
+  border-color: var(--color-grade-6);
+  color: #fff;
+}
+
+.btn-level.unlocked.grade-6 {
+  background: rgba(52, 199, 89, 0.08);
+}
+
+.btn-level.unlocked.grade-6 .lvl-time-large,
+.btn-test-action.unlocked.grade-6 .test-title {
+  color: var(--color-grade-6);
+}
+
+/* 7등급: 보라 (Purple / Violet) */
+.grade-7 {
+  border-color: var(--color-grade-7);
+  color: #fff;
+}
+
+.btn-level.unlocked.grade-7 {
+  background: rgba(175, 82, 222, 0.08);
+}
+
+.btn-level.unlocked.grade-7 .lvl-time-large,
+.btn-test-action.unlocked.grade-7 .test-title {
+  color: var(--color-grade-7);
+}
+
+.grade-8 {
+  border-color: var(--color-grade-8);
+}
+
+.btn-level.unlocked.grade-8 {
+  background: rgba(0, 122, 255, 0.08);
+}
+
+.btn-level.unlocked.grade-8 .lvl-time-large,
+.btn-test-action.unlocked.grade-8 .test-title {
+  color: var(--color-grade-8);
+}
+
+.grade-9,
+.grade-9,
+.grade-7 {
+  color: var(--chk-white);
+}
+
+.grade-6,
+.grade-5,
+.grade-4 {
+  color: var(--chk-blue);
+}
+
+.grade-3,
+.grade-2,
+.grade-1 {
+  color: var(--chk-red);
+}
+
+.btn-level.unlocked.grade-9 {
+  background: rgba(142, 142, 147, 0.05);
+}
+
+.btn-level.unlocked.grade-9 .lvl-time-large,
+.btn-test-action.unlocked.grade-9 .test-title {
+  color: var(--chk-white);
+}
+
+/* Badge-specific background fill and text color contrast overrides */
+.subject-badge.grade-9,
+.game-grade-badge.grade-9,
+.result-val.grade-9 {
+  background: var(--chk-white);
+  color: #fff;
+  border-color: var(--chk-white);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.subject-badge.grade-8,
+.game-grade-badge.grade-8,
+.result-val.grade-8 {
+  background: var(--color-grade-8);
+  color: #fff;
+  border-color: var(--color-grade-8);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.subject-badge.grade-7,
+.game-grade-badge.grade-7,
+.result-val.grade-7 {
+  background: var(--color-grade-7);
+  color: #fff;
+  border-color: var(--color-grade-7);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.subject-badge.grade-6,
+.game-grade-badge.grade-6,
+.result-val.grade-6 {
+  background: var(--color-grade-6);
+  color: #fff;
+  border-color: var(--color-grade-6);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.subject-badge.grade-5,
+.game-grade-badge.grade-5,
+.result-val.grade-5 {
+  background: var(--color-grade-5);
+  color: #fff;
+  border-color: var(--color-grade-5);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.subject-badge.grade-4,
+.game-grade-badge.grade-4,
+.result-val.grade-4 {
+  background: var(--color-grade-4);
+  color: #fff;
+  border-color: var(--color-grade-4);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.subject-badge.grade-3,
+.game-grade-badge.grade-3,
+.result-val.grade-3 {
+  background: var(--color-grade-3);
+  color: #0f172a;
+  /* Yellow text contrast */
+  border-color: var(--color-grade-3);
+  text-shadow: none;
+}
+
+.subject-badge.grade-2,
+.game-grade-badge.grade-2,
+.result-val.grade-2 {
+  background: var(--color-grade-2);
+  color: #fff;
+  border-color: var(--color-grade-2);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Rainbow border & flow keyframes */
+@keyframes rainbow-border {
+  0% {
+    border-color: #ef4444;
+  }
+
+  17% {
+    border-color: #f97316;
+  }
+
+  33% {
+    border-color: #eab308;
+  }
+
+  50% {
+    border-color: #10b981;
+  }
+
+  67% {
+    border-color: #3b82f6;
+  }
+
+  83% {
+    border-color: #8b5cf6;
+  }
+
+  100% {
+    border-color: #ef4444;
+  }
+}
+
+@keyframes rainbow-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes rainbow-glow {
+  0% {
+    box-shadow: 0 0 8px rgba(255, 51, 102, 0.3);
+  }
+
+  100% {
+    box-shadow: 0 0 20px rgba(51, 204, 255, 0.7);
+  }
+}
+
+.btn-subject[data-subject="korean"] {
+  background: rgba(6, 182, 212, 0.08);
+  border-color: rgba(34, 211, 238, 0.55);
+  color: #e0f7fa;
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  box-shadow: 0 0 3px rgba(34, 211, 238, 0.25), inset 0 0 2px rgba(34, 211, 238, 0.15);
+}
+
+.btn-subject[data-subject="korean"]:active {
+  background: rgba(6, 182, 212, 0.18);
+  border-color: rgba(34, 211, 238, 0.85);
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.5), inset 0 0 4px rgba(34, 211, 238, 0.35);
+}
+
+.btn-subject[data-subject="math"] {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #e8f5e9;
+  border-radius: 20px 300px 30px 250px / 250px 30px 300px 20px;
+  box-shadow: 0 0 3px rgba(52, 211, 153, 0.25), inset 0 0 2px rgba(52, 211, 153, 0.15);
+}
+
+.btn-subject[data-subject="math"]:active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.85);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.5), inset 0 0 4px rgba(16, 185, 129, 0.35);
+}
+
+.btn-subject[data-subject="english"] {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fffde7;
+  border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px;
+  box-shadow: 0 0 3px rgba(245, 158, 11, 0.25), inset 0 0 2px rgba(245, 158, 11, 0.15);
+}
+
+.btn-subject[data-subject="english"]:active {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.85);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.5), inset 0 0 4px rgba(245, 158, 11, 0.35);
+}
+
+.btn-subject[data-subject="second"] {
+  background: rgba(139, 92, 246, 0.08);
+  border-color: rgba(167, 139, 250, 0.55);
+  color: #f3e5f5;
+  border-radius: 300px 20px 250px 30px / 30px 250px 20px 300px;
+  box-shadow: 0 0 3px rgba(139, 92, 246, 0.25), inset 0 0 2px rgba(139, 92, 246, 0.15);
+}
+
+.btn-subject[data-subject="second"]:active {
+  background: rgba(139, 92, 246, 0.18);
+  border-color: rgba(167, 139, 250, 0.85);
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.5), inset 0 0 4px rgba(167, 139, 250, 0.35);
+}
+
+.btn.btn-quit-action {
+  background: rgba(239, 68, 68, 0.08);
+  color: #ff8a8a;
+  border: 2.5px solid rgba(239, 68, 68, 0.55);
+  font-family: var(--font-chalk);
+  font-size: 1.5rem;
+  font-weight: 700;
+  border-radius: 12px 255px 15px 225px / 225px 15px 255px 12px;
+  box-shadow: 0 0 3px rgba(239, 68, 68, 0.25), inset 0 0 2px rgba(239, 68, 68, 0.15);
+  text-shadow: 0 0 2px rgba(239, 68, 68, 0.3);
+  transition: all 0.2s ease;
+}
+
+.btn.btn-quit-action:active {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.85);
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.5), inset 0 0 4px rgba(239, 68, 68, 0.35);
+}
+
+/* Suneung Grade Report Card grid */
+.home-records-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+
+.home-record-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.02);
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.record-sub-name {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.record-sub-val {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--color-primary-light);
+}
+
+/* Color codes for subject record values */
+.home-record-row:nth-child(1) .record-sub-val {
+  color: var(--color-primary-light);
+}
+
+.home-record-row:nth-child(2) .record-sub-val {
+  color: var(--color-success);
+}
+
+.home-record-row:nth-child(3) .record-sub-val {
+  color: var(--color-accent);
+}
+
+.home-record-row:nth-child(4) .record-sub-val {
+  color: #c084fc;
+}
+
+/* Stages title layout & subtitle */
+.stages-header-title-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+
+
+
+/* Grade tag text color & gradient header overrides in stage list selector */
+/* Grade tag badge styling in stage list selector */
+.grade-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Pill style */
+  font-weight: 800;
+  font-size: 2rem;
+  letter-spacing: -0.01em;
+  color: var(--chk-white);
+}
+
+.stages-best-record {
+  font-size: 1.2rem;
+  display: none;
+}
+
+/* 789등급 */
+.grade-tag.grade-9,
+.grade-tag.grade-8,
+.grade-tag.grade-7 {
+  color: var(--chk-white);
+}
+
+
+/* 654등급 */
+.grade-tag.grade-6,
+.grade-tag.grade-5,
+.grade-tag.grade-4 {
+  color: var(--chk-blue);
+}
+
+
+/* 321등급 */
+.grade-tag.grade-3,
+.grade-tag.grade-2,
+.grade-tag.grade-1 {
+  color: var(--chk-red);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 8. Loading Overlay                                                         */
+/* -------------------------------------------------------------------------- */
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-app);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 200;
+  transition: opacity 0.4s ease;
+}
+
+.loading-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid rgba(255, 255, 255, 0.1);
+  border-left-color: var(--color-primary-light);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.loading-text {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
+   0등급 (감독관): Supervisor Theme
+   ========================================================================== */
+.grade-0,
+.supervisor-master {
+  background: linear-gradient(135deg, #ff3b30, #ff9500, #ffcc00, #34c759, #007aff, #af52de, #ff2d55);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: rainbowFlow 8s ease infinite;
+  font-weight: 900;
+  text-shadow: none;
+}
+
+/* Badge overrides for Grade 0 to show borders with infinite floating/bouncing glow */
+.subject-badge.grade-0,
+.game-grade-badge.grade-0,
+.result-val.grade-0 {
+  padding: 2px 10px;
+  display: inline-flex;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  animation: supervisorBounce .8s linear infinite alternate;
+  /* Floating bounce */
+}
+
+.btn-level.unlocked.grade-0 {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+@keyframes rainbowFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes supervisorBounce {
+  0% {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 10px rgba(255, 255, 255, 0.1);
+  }
+
+  50% {
+    transform: translateY(0px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 255, 255, 0.25);
+  }
+
+  100% {
+    transform: translateY(2px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), 0 0 10px rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* Specific Home Screen Badge Override to remove background, borders and shadows */
+.screen-home .subject-badge {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  text-shadow: none;
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(100%, -100%) rotate(-25deg);
+  pointer-events: none;
+}
