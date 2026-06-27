@@ -101,6 +101,14 @@ html {
   padding-bottom: env(safe-area-inset-bottom, 0px);
   display: flex;
   flex-direction: column;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Hide wooden frame by blending it into the wall when modal is open */
+#appViewport:has(.modal-overlay.active) {
+  border-color: #f4f0e6 !important;
+  border-bottom-color: #f4f0e6 !important;
+  box-shadow: none !important;
 }
 
 /* -------------------------------------------------------------------------- */
