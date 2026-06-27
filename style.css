@@ -480,32 +480,28 @@ html {
 /* Post-it Sticker Style for Cleared Stages */
 .cleared-postit {
   position: absolute;
-  top: -8px;
-  left: -8px;
-  right: -8px;
-  bottom: -8px;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
   background: url('post-it.svg') no-repeat center;
   background-size: 100% 100%;
-  transform: rotate(-5deg); /* organic rotation */
   z-index: 1;
-  pointer-events: none; /* click-through to button */
-}
-
-/* Slightly different rotation for odd level indices to look natural and scattered */
-.btn-level:nth-child(odd) .cleared-postit {
-  transform: rotate(4deg);
+  pointer-events: none;
+  /* click-through to button */
 }
 
 /* Hide default white chalk outline box when cleared */
-.btn-level.cleared:after {
+/* .btn-level.cleared:after {
   display: none;
-}
+} */
 
 /* Make text dark gray (charcoal pencil color) on yellow post-it notes for excellent contrast */
 .btn-level.cleared .lvl-num-small,
 .btn-level.cleared .lvl-time-large,
 .btn-level.cleared .lvl-best-time {
-  color: #2b3a42; /* charcoal pencil */
+  color: #2b3a42;
+  /* charcoal pencil */
   text-shadow: none;
 }
 
@@ -521,9 +517,50 @@ html {
   align-items: center;
   box-sizing: border-box;
   font-family: var(--font-chalk);
+  position: relative;
   transition: all 0.2s ease;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   font-size: 1.4rem;
+}
+
+.btn-test-action:after {
+  background: url(style-rect-yellow.svg) no-repeat center/100% 100%;
+}
+
+/* Hide default white/yellow chalk box when cleared */
+.btn-test-action.cleared:after {
+  display: none;
+}
+
+/* Force test action text layers to render on top of the post-it */
+.btn-test-action .test-title,
+.btn-test-action .test-time,
+.btn-test-action .test-best {
+  position: relative;
+  z-index: 2;
+  transition: color 0.2s ease;
+}
+
+/* Square post-it centered inside the wide test button */
+.btn-test-action .cleared-postit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  height: 60px;
+  width: 60px;
+  background: url('post-it.svg') no-repeat center;
+  background-size: 100% 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Make text dark gray (charcoal pencil color) on yellow post-it notes for excellent contrast */
+.btn-test-action.cleared .test-title,
+.btn-test-action.cleared .test-time,
+.btn-test-action.cleared .test-best {
+  color: #2b3a42 !important;
+  text-shadow: none !important;
 }
 
 .btn-test-action.locked {
