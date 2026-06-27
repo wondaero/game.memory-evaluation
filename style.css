@@ -42,29 +42,12 @@
 
 :root {
   /* 9등급 ~ 1등급 단색 고대비 배열 (Chalkboard style: custom grouped colors) */
-  --color-grade-9: rgba(255, 255, 255, 0.95);
-  /* 6789 흰색 */
-  --color-grade-8: rgba(255, 255, 255, 0.95);
-  --color-grade-7: rgba(255, 255, 255, 0.95);
-  --color-grade-6: rgba(255, 255, 255, 0.95);
-  --color-grade-5: #80deea;
-  /* 345 파랑(하늘) -> 45 파랑(하늘) */
-  --color-grade-4: #80deea;
-  --color-grade-3: #ff8a8a;
-  /* 123 빨강(분홍) */
-  --color-grade-2: #ff8a8a;
-  --color-grade-1: #ff8a8a;
-
-  /* 검은 배경 전용 네온 글로우 효과 -> 칠판용 chalk glow (softer white/color dust glow) */
-  --neon-glow-1: 0 0 4px rgba(255, 138, 128, 0.4), 0 0 8px rgba(255, 138, 128, 0.2);
-  --neon-glow-2: 0 0 4px rgba(255, 138, 128, 0.4), 0 0 8px rgba(255, 138, 128, 0.2);
-  --neon-glow-3: 0 0 4px rgba(255, 138, 128, 0.4), 0 0 8px rgba(255, 138, 128, 0.2);
-  --neon-glow-4: 0 0 4px rgba(128, 222, 234, 0.4), 0 0 8px rgba(128, 222, 234, 0.2);
-  --neon-glow-5: 0 0 4px rgba(128, 222, 234, 0.4), 0 0 8px rgba(128, 222, 234, 0.2);
-  --neon-glow-6: 0 0 4px rgba(255, 255, 255, 0.3);
-  --neon-glow-7: 0 0 4px rgba(255, 255, 255, 0.3);
-  --neon-glow-8: 0 0 4px rgba(255, 255, 255, 0.3);
-  --neon-glow-9: 0 0 4px rgba(255, 255, 255, 0.2);
+  /* 789 흰색 */
+  --chk-white: rgba(255, 255, 255, 0.95);
+  --chk-blue: #80deea;
+  --chk-red: #ff8a8a;
+  --chk-yellow: #fff59d;
+  --chk-green: #a5d6a7;
 
   /* Dynamic Color Palette (Chalkboard theme) */
   --bg-app: #183e26;
@@ -178,6 +161,10 @@ html {
   transform: scale(1);
 }
 
+.screen-stage {
+  background: var(--bg-app);
+}
+
 .screen-header {
   position: fixed;
   top: 0;
@@ -189,14 +176,17 @@ html {
   align-items: center;
   height: 60px;
   z-index: 100;
-  box-shadow: 0 10px 30px #080a0f80;
+  border-bottom: 1px solid #ffffff0d;
+  box-shadow: 0 10px 30px var(--bg-app);
 }
 
 .screen-header h2 {
-  font-size: 1.15rem;
+  font-size: 1.8rem;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
+
+
 
 .btn-back {
   position: absolute;
@@ -350,14 +340,13 @@ html {
   display: inline-block;
   vertical-align: top;
   background: url(style-rect1.svg) no-repeat center/100% 100%;
+  /* transform: rotate(-4deg); */
 }
 
 .btn-primary {
-  /* background: rgba(255, 255, 255, 0.08);
-  border: 2px solid rgba(255, 255, 255, 0.8); */
   color: #ffffffd9;
   border: 0;
-  background: 0 url(style-rect1.svg) no-repeat cover;
+  background: 0;
 }
 
 .btn-primary:active {
@@ -405,8 +394,10 @@ html {
   margin-bottom: 12px;
   display: flex;
   justify-content: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  padding-bottom: 6px;
+}
+
+.grade-section-title .grade-tag {
+  font-size: 1.5rem;
 }
 
 .grade-tag {
@@ -422,7 +413,6 @@ html {
 .btn-level {
   aspect-ratio: 1;
   background: rgba(255, 255, 255, 0.015);
-  border: 1.5px dashed rgba(255, 255, 255, 0.25);
   border-radius: 6px;
   color: var(--text-muted);
   font-weight: 600;
@@ -442,7 +432,6 @@ html {
   font-weight: 800;
   font-family: var(--font-mono);
   color: var(--text-main);
-  text-shadow: 0 0 2px rgba(255, 255, 255, 0.3);
 }
 
 .lvl-num-small {
@@ -480,19 +469,17 @@ html {
 }
 
 .btn-level.cleared {
-  background: rgba(129, 199, 132, 0.05);
+  /* background: rgba(129, 199, 132, 0.05);
   border-color: var(--color-success);
   border-style: dashed;
-  color: var(--color-success);
+  color: var(--color-success); */
 }
 
-.btn-level.cleared::after {
-  content: '✓';
+.btn-level.cleared::before {
+  content: url(icon-check.svg);
   position: absolute;
-  bottom: 2px;
-  right: 4px;
-  font-size: 0.75rem;
-  font-weight: bold;
+  top: 2px;
+  left: 4px;
 }
 
 /* Full-width final test button */
@@ -1420,15 +1407,15 @@ input:checked+.slider:before {
 }
 
 .subject-badge.grade-4,
-.subject-badge.grade-5 {
+.subject-badge.grade-5,
+.subject-badge.grade-6 {
   color: #80deea;
 }
 
-.subject-badge.grade-6,
 .subject-badge.grade-7,
 .subject-badge.grade-8,
 .subject-badge.grade-9 {
-  color: rgba(255, 255, 255, 0.8);
+  color: #ffffffd9;
 }
 
 .subject-badge.grade-0 {
@@ -1458,7 +1445,6 @@ input:checked+.slider:before {
 .grade-1 {
   border-color: var(--color-grade-1);
   color: #fff;
-  box-shadow: var(--neon-glow-1);
 }
 
 .subject-badge.grade-1,
@@ -1467,7 +1453,6 @@ input:checked+.slider:before {
   background: var(--color-grade-1);
   color: white;
   border-color: var(--color-grade-1);
-  box-shadow: var(--neon-glow-1);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
@@ -1478,14 +1463,12 @@ input:checked+.slider:before {
 .btn-level.unlocked.grade-1 .lvl-time-large,
 .btn-test-action.unlocked.grade-1 .test-title {
   color: var(--color-grade-1);
-  text-shadow: var(--neon-glow-1);
 }
 
 /* 2등급: 주황 (Orange) */
 .grade-2 {
   border-color: var(--color-grade-2);
   color: #fff;
-  box-shadow: var(--neon-glow-2);
 }
 
 .btn-level.unlocked.grade-2 {
@@ -1495,14 +1478,12 @@ input:checked+.slider:before {
 .btn-level.unlocked.grade-2 .lvl-time-large,
 .btn-test-action.unlocked.grade-2 .test-title {
   color: var(--color-grade-2);
-  text-shadow: var(--neon-glow-2);
 }
 
 /* 3등급: 노랑 (Yellow) */
 .grade-3 {
   border-color: var(--color-grade-3);
   color: #fff;
-  box-shadow: var(--neon-glow-3);
 }
 
 .btn-level.unlocked.grade-3 {
@@ -1512,14 +1493,12 @@ input:checked+.slider:before {
 .btn-level.unlocked.grade-3 .lvl-time-large,
 .btn-test-action.unlocked.grade-3 .test-title {
   color: var(--color-grade-3);
-  text-shadow: var(--neon-glow-3);
 }
 
 /* 4등급: 청록 (Cyan / Teal) */
 .grade-4 {
   border-color: var(--color-grade-4);
   color: #fff;
-  box-shadow: var(--neon-glow-4);
 }
 
 .btn-level.unlocked.grade-4 {
@@ -1529,14 +1508,12 @@ input:checked+.slider:before {
 .btn-level.unlocked.grade-4 .lvl-time-large,
 .btn-test-action.unlocked.grade-4 .test-title {
   color: var(--color-grade-4);
-  text-shadow: var(--neon-glow-4);
 }
 
 /* 5등급: 갈색 (Brown / Cocoa) */
 .grade-5 {
   border-color: var(--color-grade-5);
   color: #fff;
-  box-shadow: var(--neon-glow-5);
 }
 
 .btn-level.unlocked.grade-5 {
@@ -1546,14 +1523,12 @@ input:checked+.slider:before {
 .btn-level.unlocked.grade-5 .lvl-time-large,
 .btn-test-action.unlocked.grade-5 .test-title {
   color: var(--color-grade-5);
-  text-shadow: var(--neon-glow-5);
 }
 
 /* 6등급: 초록 (Green) */
 .grade-6 {
   border-color: var(--color-grade-6);
   color: #fff;
-  box-shadow: var(--neon-glow-6);
 }
 
 .btn-level.unlocked.grade-6 {
@@ -1563,14 +1538,12 @@ input:checked+.slider:before {
 .btn-level.unlocked.grade-6 .lvl-time-large,
 .btn-test-action.unlocked.grade-6 .test-title {
   color: var(--color-grade-6);
-  text-shadow: var(--neon-glow-6);
 }
 
 /* 7등급: 보라 (Purple / Violet) */
 .grade-7 {
   border-color: var(--color-grade-7);
   color: #fff;
-  box-shadow: var(--neon-glow-7);
 }
 
 .btn-level.unlocked.grade-7 {
@@ -1580,14 +1553,10 @@ input:checked+.slider:before {
 .btn-level.unlocked.grade-7 .lvl-time-large,
 .btn-test-action.unlocked.grade-7 .test-title {
   color: var(--color-grade-7);
-  text-shadow: var(--neon-glow-7);
 }
 
-/* 8등급: 파랑 (Blue) */
 .grade-8 {
   border-color: var(--color-grade-8);
-  color: #fff;
-  box-shadow: var(--neon-glow-8);
 }
 
 .btn-level.unlocked.grade-8 {
@@ -1597,14 +1566,24 @@ input:checked+.slider:before {
 .btn-level.unlocked.grade-8 .lvl-time-large,
 .btn-test-action.unlocked.grade-8 .test-title {
   color: var(--color-grade-8);
-  text-shadow: var(--neon-glow-8);
 }
 
-/* 9등급: 회색 (Grey) */
-.grade-9 {
-  border-color: var(--color-grade-9);
-  color: #fff;
-  box-shadow: var(--neon-glow-9);
+.grade-9,
+.grade-9,
+.grade-7 {
+  color: var(--chk-white);
+}
+
+.grade-6,
+.grade-5,
+.grade-4 {
+  color: var(--chk-blue);
+}
+
+.grade-3,
+.grade-2,
+.grade-1 {
+  color: var(--chk-red);
 }
 
 .btn-level.unlocked.grade-9 {
@@ -1613,18 +1592,16 @@ input:checked+.slider:before {
 
 .btn-level.unlocked.grade-9 .lvl-time-large,
 .btn-test-action.unlocked.grade-9 .test-title {
-  color: var(--color-grade-9);
-  text-shadow: var(--neon-glow-9);
+  color: var(--chk-white);
 }
 
 /* Badge-specific background fill and text color contrast overrides */
 .subject-badge.grade-9,
 .game-grade-badge.grade-9,
 .result-val.grade-9 {
-  background: var(--color-grade-9);
+  background: var(--chk-white);
   color: #fff;
-  border-color: var(--color-grade-9);
-  box-shadow: var(--neon-glow-9);
+  border-color: var(--chk-white);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
@@ -1634,7 +1611,6 @@ input:checked+.slider:before {
   background: var(--color-grade-8);
   color: #fff;
   border-color: var(--color-grade-8);
-  box-shadow: var(--neon-glow-8);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
@@ -1644,7 +1620,6 @@ input:checked+.slider:before {
   background: var(--color-grade-7);
   color: #fff;
   border-color: var(--color-grade-7);
-  box-shadow: var(--neon-glow-7);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
@@ -1654,7 +1629,6 @@ input:checked+.slider:before {
   background: var(--color-grade-6);
   color: #fff;
   border-color: var(--color-grade-6);
-  box-shadow: var(--neon-glow-6);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
@@ -1664,7 +1638,6 @@ input:checked+.slider:before {
   background: var(--color-grade-5);
   color: #fff;
   border-color: var(--color-grade-5);
-  box-shadow: var(--neon-glow-5);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
@@ -1674,7 +1647,6 @@ input:checked+.slider:before {
   background: var(--color-grade-4);
   color: #fff;
   border-color: var(--color-grade-4);
-  box-shadow: var(--neon-glow-4);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
@@ -1685,7 +1657,6 @@ input:checked+.slider:before {
   color: #0f172a;
   /* Yellow text contrast */
   border-color: var(--color-grade-3);
-  box-shadow: var(--neon-glow-3);
   text-shadow: none;
 }
 
@@ -1695,7 +1666,6 @@ input:checked+.slider:before {
   background: var(--color-grade-2);
   color: #fff;
   border-color: var(--color-grade-2);
-  box-shadow: var(--neon-glow-2);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
@@ -1885,9 +1855,8 @@ input:checked+.slider:before {
   gap: 2px;
 }
 
-.stages-best-record {
-  margin-left: 5px;
-}
+
+
 
 /* Grade tag text color & gradient header overrides in stage list selector */
 /* Grade tag badge styling in stage list selector */
@@ -1895,78 +1864,39 @@ input:checked+.slider:before {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 3px 10px;
-  border-radius: 9999px;
   /* Pill style */
   font-weight: 800;
-  font-size: 0.75rem;
+  font-size: 2rem;
   letter-spacing: -0.01em;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-  text-shadow: none;
+  color: #ffffffd9;
 }
 
-/* 9등급: 회색 배지 */
-.grade-tag.grade-9 {
-  background: var(--color-grade-9);
-  color: #ffffff;
-  border: 1px solid var(--color-grade-9);
+.stages-best-record {
+  font-size: 1.2rem;
+  display: none;
 }
 
-/* 8등급: 파란색 배지 */
-.grade-tag.grade-8 {
-  background: var(--color-grade-8);
-  color: #ffffff;
-  border: 1px solid var(--color-grade-8);
-}
-
-/* 7등급: 보라색 배지 */
+/* 789등급 */
+.grade-tag.grade-9,
+.grade-tag.grade-8,
 .grade-tag.grade-7 {
-  background: var(--color-grade-7);
-  color: #ffffff;
-  border: 1px solid var(--color-grade-7);
+  color: var(--chk-white);
 }
 
-/* 6등급: 초록색 배지 */
-.grade-tag.grade-6 {
-  background: var(--color-grade-6);
-  color: #ffffff;
-  border: 1px solid var(--color-grade-6);
-}
 
-/* 5등급: 핑크색 배지 */
-.grade-tag.grade-5 {
-  background: var(--color-grade-5);
-  color: #ffffff;
-  border: 1px solid var(--color-grade-5);
-}
-
-/* 4등급: 청록색 배지 */
+/* 654등급 */
+.grade-tag.grade-6,
+.grade-tag.grade-5,
 .grade-tag.grade-4 {
-  background: var(--color-grade-4);
-  color: #ffffff;
-  border: 1px solid var(--color-grade-4);
+  color: var(--chk-blue);
 }
 
-/* 3등급: 노란색 배지 */
-.grade-tag.grade-3 {
-  background: var(--color-grade-3);
-  color: #0f172a;
-  border: 1px solid var(--color-grade-3);
-}
 
-/* 2등급: 주황색 배지 */
-.grade-tag.grade-2 {
-  background: var(--color-grade-2);
-  color: #ffffff;
-  border: 1px solid var(--color-grade-2);
-}
-
-/* 1등급: 빨간색 배지 */
+/* 321등급 */
+.grade-tag.grade-3,
+.grade-tag.grade-2,
 .grade-tag.grade-1 {
-  background: var(--color-grade-1);
-  color: #ffffff;
-  border: 1px solid var(--color-grade-1);
-  box-shadow: var(--neon-glow-1);
+  color: var(--chk-red);
 }
 
 /* -------------------------------------------------------------------------- */

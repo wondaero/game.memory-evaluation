@@ -676,7 +676,7 @@ function buildStageSelector() {
     mockLevels.forEach((config, idx) => {
       const lvl = config.level;
       const btn = document.createElement('div');
-      btn.className = 'btn-level unlocked'; // Always unlocked for practice
+      btn.className = 'btn-level btn-style1 unlocked'; // Always unlocked for practice
 
       const cleared = getBestGrade(currentSubject) === 0 || clearedLevels[currentSubject].includes(lvl);
       if (cleared) {
@@ -730,7 +730,7 @@ function buildStageSelector() {
       const lvl = config.level;
       const displayStageNum = config.stageNum; // Fix negative number issue
       const btn = document.createElement('div');
-      btn.className = 'btn-level';
+      btn.className = 'btn-level btn-style1';
 
       const levelGrade = config.grade;
       const bestGrade = getBestGrade(currentSubject);
