@@ -1257,10 +1257,10 @@ html {
   text-align: center;
   min-width: 50px;
   
-  /* Default state (OFF): dimmed white chalk, dashed border */
-  color: rgba(255, 255, 255, 0.35);
-  border: 1.5px dashed rgba(255, 255, 255, 0.25);
-  background: transparent;
+  /* Default state (OFF): white chalk, hand-drawn outline box */
+  color: var(--chk-white);
+  border: 1.5px solid transparent;
+  background: url(style-rect-white.svg) no-repeat center/100% 100%;
   transition: all 0.25s ease;
   box-sizing: border-box;
 }
