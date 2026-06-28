@@ -814,15 +814,12 @@ html {
 /* Main Game Board container (OMR Paper aesthetic) */
 .game-board-container {
   flex: 1;
-  background: rgba(0, 0, 0, 0.15);
-  border: 2px dashed rgba(255, 255, 255, 0.2);
   border-radius: 12px;
   margin: 16px 0;
   position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
-  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5);
   overflow: hidden;
 }
 
@@ -845,8 +842,6 @@ html {
 /* Tile styling: Heavy GPU optimized (transform & opacity only) */
 .game-tile {
   background: rgba(255, 255, 255, 0.015);
-  border: 2px dashed rgba(255, 255, 255, 0.3);
-  border-radius: 6px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -879,39 +874,33 @@ html {
 
 .game-tile.active {
   background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.35);
 }
 
 /* Click/Touch Feedback scale down */
 .game-tile.active:active {
   transform: scale(0.9) translateZ(0);
   background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.6);
 }
 
 .game-tile.clicked {
-  background: rgba(129, 199, 132, 0.08);
-  border-color: rgba(129, 199, 132, 0.4);
-  color: #81c784;
   font-weight: 700;
   cursor: default;
   pointer-events: none;
   transform: scale(0.95) translateZ(0);
   text-shadow: 0 0 4px rgba(129, 199, 132, 0.5);
+  color: var(--chk-yellow);
+}
+
+.game-tile.clicked:after {
+  background: url(style-rect-yellow.svg) no-repeat center/100% 100%;
 }
 
 .game-tile.covered {
-  background: rgba(0, 0, 0, 0.2);
-  border-color: rgba(255, 255, 255, 0.2);
-  border-style: solid;
   color: transparent;
-  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
 }
 
 .game-tile.covered:active {
   transform: scale(0.93) translateZ(0);
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.45);
 }
 
 .game-tile.wrong {
@@ -1016,7 +1005,8 @@ html {
   left: 0;
   width: 100%;
   height: 100%;
-  background: transparent; /* Transparent background: show the chalkboard behind */
+  background: transparent;
+  /* Transparent background: show the chalkboard behind */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1031,14 +1021,19 @@ html {
 }
 
 .countdown-overlay span {
-  font-size: 8rem; /* Giant chalk number */
+  font-size: 8rem;
+  /* Giant chalk number */
   font-weight: 800;
-  color: var(--chk-yellow) !important; /* Yellow chalk color */
-  font-family: var(--font-chalk); /* Hand-written chalk font */
-  text-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); /* Contrast shadow against green board */
+  color: var(--chk-yellow) !important;
+  /* Yellow chalk color */
+  font-family: var(--font-chalk);
+  /* Hand-written chalk font */
+  text-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+  /* Contrast shadow against green board */
   transform: scale(1);
   display: inline-block;
-  animation: bounceScale 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) infinite; /* Animation on span only */
+  animation: bounceScale 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) infinite;
+  /* Animation on span only */
 }
 
 @keyframes bounceScale {
@@ -1137,6 +1132,7 @@ html {
   margin-bottom: 24px;
   line-height: 1.4;
   text-shadow: 0 0 1px rgba(255, 255, 255, 0.2);
+  word-break: keep-all;
 }
 
 .modal-buttons {
@@ -1245,7 +1241,8 @@ html {
 }
 
 .switch input {
-  display: none; /* Hide default input entirely */
+  display: none;
+  /* Hide default input entirely */
 }
 
 /* Custom chalk text button container */
@@ -1258,7 +1255,7 @@ html {
   font-size: 1.1rem;
   text-align: center;
   min-width: 50px;
-  
+
   /* Default state (OFF): white chalk, hand-drawn outline box */
   color: var(--chk-white);
   border: 1.5px solid transparent;
@@ -1273,14 +1270,14 @@ html {
 }
 
 /* Checked state (ON): yellow chalk, hand-drawn outline box */
-input:checked + .slider {
+input:checked+.slider {
   color: var(--chk-yellow) !important;
   border: 1.5px solid transparent;
   background: url(style-rect-yellow.svg) no-repeat center/100% 100%;
 }
 
 /* Checked state (ON) content text */
-input:checked + .slider:before {
+input:checked+.slider:before {
   content: "켜짐";
 }
 

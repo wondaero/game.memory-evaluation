@@ -71,7 +71,7 @@ export class GameEngine {
 
     for (let i = 0; i < this.poolSize; i++) {
       const tile = document.createElement('div');
-      tile.className = 'game-tile';
+      tile.className = 'game-tile btn-style1';
       tile.dataset.index = i;
       tile.style.display = 'none'; // Hidden by default
 
@@ -162,10 +162,10 @@ export class GameEngine {
 
         tileEl.textContent = ''; // Blank during countdown
         tileEl.style.display = 'flex';
-        tileEl.className = 'game-tile active covered'; // Hidden view
+        tileEl.className = 'game-tile btn-style1 active covered'; // Hidden view
       } else {
         tileEl.style.display = 'none';
-        tileEl.className = 'game-tile';
+        tileEl.className = 'game-tile btn-style1';
       }
     }
 
@@ -227,7 +227,7 @@ export class GameEngine {
       if (!tileState.clicked) {
         const tileEl = this.tilePool[tileState.index];
         tileEl.textContent = tileState.value;
-        tileEl.className = 'game-tile active'; // Remove covered class
+        tileEl.className = 'game-tile btn-style1 active'; // Remove covered class
       }
     });
 
@@ -305,7 +305,7 @@ export class GameEngine {
       if (!tileState.clicked) {
         const tileEl = this.tilePool[tileState.index];
         tileEl.textContent = ''; // Clear text content for security
-        tileEl.className = 'game-tile active covered'; // Hide values via CSS and class styling
+        tileEl.className = 'game-tile btn-style1 active covered'; // Hide values via CSS and class styling
       }
     });
 
@@ -336,7 +336,7 @@ export class GameEngine {
       // Tap SUCCESS (Correct tile)
       tileState.clicked = true;
       tileEl.textContent = tappedVal; // Restore number text
-      tileEl.className = 'game-tile clicked'; // Mark as clicked/resolved
+      tileEl.className = 'game-tile btn-style1 clicked'; // Mark as clicked/resolved
 
       // Check if this is the last number in sequence
       const nextIndex = this.targetSequence.indexOf(tappedVal) + 1;
@@ -362,7 +362,7 @@ export class GameEngine {
       // Tap FAIL (Wrong tile)
       // Reveal only the clicked tile, mark it as wrong
       tileEl.textContent = tappedVal;
-      tileEl.className = 'game-tile wrong';
+      tileEl.className = 'game-tile btn-style1 wrong';
       this.setState('fail');
       this.callbacks.onTileTapFail(tappedVal, this.currentTargetValue, tileEl);
     }
@@ -401,7 +401,7 @@ export class GameEngine {
       if (!tileState.clicked) {
         const tileEl = this.tilePool[tileState.index];
         tileEl.textContent = tileState.value;
-        tileEl.className = 'game-tile active'; // Remove covered class, restore styling
+        tileEl.className = 'game-tile btn-style1 active'; // Remove covered class, restore styling
       }
     });
   }
