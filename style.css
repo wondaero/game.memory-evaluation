@@ -523,8 +523,8 @@ html {
   display: none;
 } */
 
-.btn-level.cleared>span,
-.btn-test-action.cleared>span {
+.btn-level.cleared > span,
+.btn-test-action.cleared > span {
   display: none !important;
 }
 
@@ -585,26 +585,27 @@ html {
 }
 
 /* Yellow chalk theme for unlocked test button */
-.btn-test-action.unlocked:not(.cleared) {
+.btn-test-action.unlocked {
   color: var(--chk-yellow) !important;
   cursor: pointer;
 }
 
-.btn-test-action.unlocked:not(.cleared) .lvl-time-large {
+.btn-test-action.unlocked .lvl-time-large {
   color: var(--chk-yellow) !important;
   font-family: var(--font-chalk);
   font-size: 1.15rem;
   /* Restore normal chalk size for wide display */
 }
 
-.btn-test-action.unlocked:not(.cleared) .lvl-num-small {
+.btn-test-action .lvl-num-small {
   color: var(--chk-yellow) !important;
   opacity: 0.9;
-  font-size: 0.75rem;
+  font-size: 1.2rem;
   /* Restore normal chalk size for wide display */
-  position: static;
+  position: relative;
+  top: 0;
+  left: 0;
   /* Let it sit side by side with the limit text */
-  margin-right: 8px;
 }
 
 .btn-test-action.unlocked:after {
@@ -617,21 +618,6 @@ html {
   background: rgba(255, 255, 255, 0.015);
   border: 1px dashed rgba(255, 255, 255, 0.15);
   border-radius: 6px;
-}
-
-/* Force show the limit text on the right side of the board when cleared */
-.btn-test-action.cleared .lvl-time-large {
-  display: block !important;
-  /* Override .btn-level.cleared>span display:none */
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 0.85rem !important;
-  color: var(--chk-yellow) !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
-  z-index: 2;
-  font-family: var(--font-mono) !important;
 }
 
 /* Custom post-it scaling for wide test button */
