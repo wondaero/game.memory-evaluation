@@ -1016,7 +1016,7 @@ html {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(8, 10, 15, 0.85);
+  background: transparent; /* Transparent background: show the chalkboard behind */
   display: flex;
   justify-content: center;
   align-items: center;
@@ -1028,31 +1028,33 @@ html {
 
 .countdown-overlay.show {
   opacity: 1;
-  animation: bounceScale 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) infinite;
 }
 
 .countdown-overlay span {
-  font-size: 5rem;
+  font-size: 8rem; /* Giant chalk number */
   font-weight: 800;
-  color: var(--text-main);
+  color: var(--chk-yellow) !important; /* Yellow chalk color */
+  font-family: var(--font-chalk); /* Hand-written chalk font */
+  text-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); /* Contrast shadow against green board */
   transform: scale(1);
   display: inline-block;
+  animation: bounceScale 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) infinite; /* Animation on span only */
 }
 
 @keyframes bounceScale {
   0% {
     transform: scale(0.6);
-    opacity: 0.2;
+    opacity: 0.3;
   }
 
   50% {
-    transform: scale(1.1);
+    transform: scale(1.15);
     opacity: 1;
   }
 
   100% {
     transform: scale(1.0);
-    opacity: 1;
+    opacity: 0.9;
   }
 }
 
