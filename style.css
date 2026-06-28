@@ -558,33 +558,42 @@ html {
 
 /* Test stage grid cell alignment & styling */
 .btn-test-action {
-  grid-column: 2; /* Center on the 4th row (middle column) */
-  aspect-ratio: 1;
-  background: rgba(255, 255, 255, 0.015);
-  border-radius: 6px;
-  cursor: pointer;
-  position: relative;
-  transition: all 0.2s ease;
+  grid-column: span 3; /* Span all 3 columns of the grid */
+  aspect-ratio: auto; /* Reset square aspect ratio */
+  height: 40px; /* Match chalkboard line height */
+  width: 100%;
+  margin-top: 4px;
+  
   display: flex;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* Clear default level button active scale for wide test button */
+.btn-test-action.unlocked:active {
+  transform: none;
 }
 
 /* Yellow chalk theme for unlocked test button */
 .btn-test-action.unlocked:not(.cleared) {
   color: var(--chk-yellow) !important;
-  border: 1px dashed var(--chk-yellow);
+  cursor: pointer;
 }
 
 .btn-test-action.unlocked:not(.cleared) .lvl-time-large {
   color: var(--chk-yellow) !important;
   font-family: var(--font-chalk);
+  font-size: 1.15rem; /* Restore normal chalk size for wide display */
 }
 
 .btn-test-action.unlocked:not(.cleared) .lvl-num-small {
   color: var(--chk-yellow) !important;
   opacity: 0.9;
+  font-size: 0.75rem; /* Restore normal chalk size for wide display */
+  position: static; /* Let it sit side by side with the limit text */
+  margin-right: 8px;
 }
 
 .btn-test-action.unlocked:not(.cleared):after {
@@ -602,22 +611,49 @@ html {
 .btn-test-action.locked {
   opacity: 0.15;
   cursor: not-allowed;
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
 }
 
+/* Force show the limit text on the right side of the board when cleared */
+.btn-test-action.cleared .lvl-time-large {
+  display: block !important; /* Override .btn-level.cleared>span display:none */
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.85rem !important;
+  color: var(--chk-yellow) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+  z-index: 2;
+  font-family: var(--font-mono) !important;
+}
+
+/* Custom post-it scaling for wide test button */
+.btn-test-action .cleared-postit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  width: calc((100% - 16px) / 3); /* matches level buttons! */
+  aspect-ratio: 1;
+  background: url('post-it.svg') no-repeat center;
+  background-size: 100% 100%;
+  z-index: 10;
+  pointer-events: none;
+  
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  padding-top: 16px;
+}
+
+/* Active click scaling for test button grid cell */
 .btn-test-action.unlocked:active {
-  background: rgba(255, 138, 128, 0.18);
-  transform: scale(0.98);
-}
-
-.btn-test-action.unlocked .test-title {
-  font-size: 1.3rem;
-  letter-spacing: -0.01em;
-}
-
-.btn-test-action.unlocked .test-time {
-  font-size: 0.95rem;
-  opacity: 0.9;
-  font-family: var(--font-mono);
+  transform: scale(0.97);
 }
 
 /* -------------------------------------------------------------------------- */
