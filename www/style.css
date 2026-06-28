@@ -422,8 +422,10 @@ html {
 }
 
 .stage-btn-grid.mock-grid {
-  grid-template-rows: repeat(3, 1fr); /* 3 rows of equal height */
-  aspect-ratio: 1 / 1; /* 1:1 ratio guarantees perfect squares for 3x3 grid cells */
+  grid-template-rows: repeat(3, 1fr);
+  /* 3 rows of equal height */
+  aspect-ratio: 1 / 1;
+  /* 1:1 ratio guarantees perfect squares for 3x3 grid cells */
 }
 
 .btn-level {
@@ -605,16 +607,8 @@ html {
   margin-right: 8px;
 }
 
-.btn-test-action.unlocked:not(.cleared):after {
-  content: '';
-  position: absolute;
-  top: -4px;
-  left: -4px;
-  right: -4px;
-  bottom: -4px;
+.btn-test-action.unlocked:after {
   background: url(style-rect-yellow.svg) no-repeat center/100% 100%;
-  pointer-events: none;
-  z-index: 1;
 }
 
 .btn-test-action.locked {
@@ -643,17 +637,16 @@ html {
 /* Custom post-it scaling for wide test button */
 .btn-test-action .cleared-postit {
   position: absolute;
-  top: 50%;
+  top: -4px;
+  bottom: -4px;
   left: 50%;
-  transform: translate(-50%, -50%) rotate(-4deg);
-  width: calc((100% - 16px) / 3);
-  /* matches level buttons! */
+  right: unset;
+  transform: translateX(-50%) rotate(-4deg);
   aspect-ratio: 1;
-  background: url('post-it.svg') no-repeat center;
+  background: url(post-it-red.svg) no-repeat center;
   background-size: 100% 100%;
   z-index: 10;
   pointer-events: none;
-
   display: flex;
   flex-direction: column;
   justify-content: center;
