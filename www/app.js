@@ -456,9 +456,23 @@ function loadClearedLevels() {
     }
   });
 
-  // Temporary test mock: Clear the 9 normal stages of Grade 8 for Korean
+  // Temporary test mock: Clear the 9 normal stages of Grade 8 for Korean with mock records
   const g8NormalLevels = STAGE_DATA.filter(s => s.grade === 8 && !s.test && s.type !== 'mock_exam');
   clearedLevels['korean'] = g8NormalLevels.map(s => s.level);
+  
+  // Populate mock best times (durations) in localStorage so they show up on the post-it stickers
+  const mockTimes = [3.423, 4.102, 3.890, 4.512, 3.789, 4.234, 3.990, 4.150, 3.654];
+  let updatedRecord = false;
+  g8NormalLevels.forEach((s, idx) => {
+    const lvl = s.level;
+    if (personalBests['korean'][lvl] === undefined) {
+      personalBests['korean'][lvl] = mockTimes[idx % mockTimes.length];
+      updatedRecord = true;
+    }
+  });
+  if (updatedRecord) {
+    localStorage.setItem('csat_record_korean', JSON.stringify(personalBests['korean']));
+  }
 }
 
 // --------------------------------------------------------------------------
