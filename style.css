@@ -556,95 +556,52 @@ html {
   margin: 0;
 }
 
-/* Center-placed square post-it for wide test buttons */
+/* Test stage grid cell alignment & styling */
 .btn-test-action {
-  position: relative;
-}
-
-.btn-test-action .cleared-postit {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) rotate(-4deg);
-  width: calc((100% - 16px) / 3);
-  /* exact same size as level buttons! */
+  grid-column: 2; /* Center on the 4th row (middle column) */
   aspect-ratio: 1;
-  /* keep square */
-  background: url('post-it.svg') no-repeat center;
-  background-size: 100% 100%;
-  z-index: 10;
-  /* draw on top of chalk border */
-  pointer-events: none;
-
-  /* Flex centering for '합격' text inside the square post-it card */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-sizing: border-box;
-  padding-bottom: 4px;
-
-  /* Container context for responsive font sizing inside the post-it */
-  container-type: size;
-  font-size: 32cqh;
-  /* scales with post-it height */
-  font-weight: 700;
-  color: #2b3a42;
-  /* charcoal pencil */
-  font-family: var(--font-chalk);
-}
-
-/* Hide '시험' title when cleared to prevent overlap */
-.btn-test-action.cleared .test-title {
-  display: none !important;
-}
-
-/* Position time limit text outside the centered post-it on the chalkboard */
-.btn-test-action.cleared .test-time {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 0.85rem !important;
-  /* slightly smaller to fit perfectly */
-  color: var(--chk-yellow) !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
-  z-index: 2;
-}
-
-/* Full-width final test button */
-.btn-test-action {
-  margin-top: 12px;
-  width: 100%;
-  padding: 14px 18px;
+  background: rgba(255, 255, 255, 0.015);
   border-radius: 6px;
-  font-weight: 700;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  box-sizing: border-box;
-  font-family: var(--font-chalk);
-  transition: all 0.2s ease;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  font-size: 1.4rem;
-  color: var(--chk-yellow);
 }
 
-.btn-test-action:after {
+/* Yellow chalk theme for unlocked test button */
+.btn-test-action.unlocked:not(.cleared) {
+  color: var(--chk-yellow) !important;
+  border: 1px dashed var(--chk-yellow);
+}
+
+.btn-test-action.unlocked:not(.cleared) .lvl-time-large {
+  color: var(--chk-yellow) !important;
+  font-family: var(--font-chalk);
+}
+
+.btn-test-action.unlocked:not(.cleared) .lvl-num-small {
+  color: var(--chk-yellow) !important;
+  opacity: 0.9;
+}
+
+.btn-test-action.unlocked:not(.cleared):after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
   background: url(style-rect-yellow.svg) no-repeat center/100% 100%;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .btn-test-action.locked {
-  background: rgba(255, 255, 255, 0.015);
-  border: 1.5px dashed rgba(255, 255, 255, 0.15);
-  color: rgba(255, 255, 255, 0.3);
+  opacity: 0.15;
   cursor: not-allowed;
-  justify-content: center;
-  gap: 8px;
-  opacity: 0.2;
-}
-
-.btn-test-action.unlocked {
-  cursor: pointer;
 }
 
 .btn-test-action.unlocked:active {

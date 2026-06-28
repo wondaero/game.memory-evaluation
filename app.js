@@ -800,12 +800,12 @@ function buildStageSelector() {
 
     section.appendChild(grid);
 
-    // Render 10th Test Stage as a full-width action button below the grid
+    // Render 10th Test Stage as a grid cell at the bottom of the grid
     const testConfig = gradeLevels.find(s => s.test);
     if (testConfig) {
       const testLvl = testConfig.level;
       const testBtn = document.createElement('div');
-      testBtn.className = 'btn-test-action btn-style1';
+      testBtn.className = 'btn-level btn-style1 btn-test-action';
 
       const testUnlocked = isLevelUnlocked(currentSubject, testLvl);
       const bestGrade = getBestGrade(currentSubject);
@@ -817,14 +817,16 @@ function buildStageSelector() {
           testBtn.classList.add('cleared');
         }
         const testBest = personalBests[currentSubject][testLvl];
-        const testBestText = testBest !== undefined ? ` ⚡️ 기록: ${testBest.toFixed(3)}s` : '';
+        const bestTimeText = testBest !== undefined ? `<span class="lvl-best-time">⚡️ ${testBest.toFixed(3)}s</span>` : '';
         testBtn.innerHTML = `
-          <span class="test-title">시험</span>
-          <span class="test-time">(제한시간 ${testConfig.showTime}s${testBestText})</span>
+          <span class="lvl-num-small">시험</span>
+          <span class="lvl-time-large">${testConfig.showTime}s</span>
+          ${bestTimeText}
           ${testCleared ? `
             <div class="cleared-postit">
               <span class="stage-number">시험</span>
-              <span class="limit-sec">(제한시간 ${testConfig.showTime}s${testBestText})</span>
+              <span class="limit-sec">${testConfig.showTime}s</span>
+              ${testBest !== undefined ? `<span class="duration">⚡️ ${testBest.toFixed(3)}s</span>` : ''}
             </div>
           ` : ''}
         `;
@@ -837,9 +839,9 @@ function buildStageSelector() {
         });
       } else {
         testBtn.classList.add('locked');
-        testBtn.innerHTML = '🔒 시험';
+        testBtn.innerHTML = '🔒';
       }
-      section.appendChild(testBtn);
+      grid.appendChild(testBtn);
     }
 
     container.appendChild(section);
