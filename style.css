@@ -343,7 +343,6 @@ html {
   display: inline-block;
   vertical-align: top;
   background: url(style-rect-white.svg) no-repeat center/100% 100%;
-  /* transform: rotate(-4deg); */
 }
 
 .btn-primary {
@@ -509,24 +508,9 @@ html {
 }
 
 /* organic rotation for cleared level buttons */
-/* .btn-level.cleared {
-  transform: rotate(-3deg);
-} */
-
 .btn-level.cleared:nth-child(odd) .cleared-postit {
   transform: rotate(3deg);
 }
-
-/* Hide default white chalk outline box and outer chalk text when cleared */
-/* .btn-level.cleared:after,
-.btn-test-action.cleared:after {
-  display: none;
-} */
-
-/* .btn-level.cleared > span,
-.btn-test-action.cleared > span {
-  display: none !important;
-} */
 
 /* Style handwritten text elements inside the post-it */
 .cleared-postit .stage-number {
