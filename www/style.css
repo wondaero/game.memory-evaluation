@@ -491,9 +491,14 @@ html {
   box-sizing: border-box;
 }
 
-/* Hide default white chalk outline box when cleared */
+/* Hide original chalk text elements outside the post-it overlay when cleared to prevent double-rendering */
 .btn-level.cleared:after {
   display: none;
+}
+
+.btn-level.cleared > *:not(.cleared-postit),
+.btn-test-action.cleared > *:not(.cleared-postit) {
+  display: none !important;
 }
 
 /* Make text dark gray (charcoal pencil color) on yellow post-it notes for excellent contrast */
@@ -538,10 +543,16 @@ html {
   display: none;
 }
 
-.btn-test-action.cleared .test-title,
-.btn-test-action.cleared .test-time {
+/* Style the test title overlapping the post-it card dark gray,
+   but keep the time limit text outside the post-it in yellow chalk color */
+.btn-test-action.cleared .test-title {
   color: #2b3a42 !important;
   text-shadow: none !important;
+}
+
+.btn-test-action.cleared .test-time {
+  color: var(--chk-yellow) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
 /* Full-width final test button */
