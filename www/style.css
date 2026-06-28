@@ -481,6 +481,14 @@ html {
   background-size: 100% 100%;
   z-index: 1;
   pointer-events: none;
+  
+  /* Flex layout to center content inside the post-it */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  box-sizing: border-box;
 }
 
 /* organic rotation for cleared level buttons */
@@ -491,31 +499,44 @@ html {
   transform: rotate(3deg);
 }
 
-/* Hide default white chalk outline box when cleared */
-.btn-level.cleared:after {
+/* Hide default white chalk outline box and outer chalk text when cleared */
+.btn-level.cleared:after,
+.btn-test-action.cleared:after {
   display: none;
 }
 
-/* Bring text elements to the front and style in dark pencil grey on cleared post-its */
-.btn-level.cleared .lvl-num-small,
-.btn-level.cleared .lvl-time-large,
-.btn-level.cleared .lvl-best-time {
-  position: relative;
-  z-index: 2;
-  color: #2b3a42;
-  text-shadow: none;
+.btn-level.cleared > span,
+.btn-test-action.cleared > span {
+  display: none !important;
+}
+
+/* Style handwritten text elements inside the post-it */
+.cleared-postit .stage-number {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  font-size: 0.8rem;
+  color: #2b3a42; /* charcoal pencil */
+  font-weight: 700;
+}
+
+.cleared-postit .limit-sec {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #2b3a42; /* charcoal pencil */
+  font-family: var(--font-chalk);
+}
+
+.cleared-postit .duration {
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: #2b3a42; /* charcoal pencil */
+  font-family: var(--font-mono);
 }
 
 /* Center-placed square post-it for wide test buttons */
-.btn-test-action .test-title {
+.btn-test-action {
   position: relative;
-  z-index: 2;
-}
-
-.btn-test-action .test-time {
-  position: absolute;
-  right: 24px;
-  z-index: 2;
 }
 
 .btn-test-action .cleared-postit {
@@ -529,22 +550,35 @@ html {
   background-size: 100% 100%;
   z-index: 1;
   pointer-events: none;
+  
+  /* Reset flex layout for test button absolute alignment */
+  display: block;
 }
 
-.btn-test-action.cleared:after {
-  display: none;
+/* Align test title '시험' inside the centered square post-it card */
+.btn-test-action .cleared-postit .stage-number {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-family: var(--font-chalk);
+  color: #2b3a42;
+  white-space: nowrap;
 }
 
-/* Style the test title overlapping the post-it card dark gray,
-   but keep the time limit text outside the post-it in yellow chalk color */
-.btn-test-action.cleared .test-title {
-  color: #2b3a42 !important;
-  text-shadow: none !important;
-}
-
-.btn-test-action.cleared .test-time {
+/* Position time limit text outside the centered post-it on the chalkboard */
+.btn-test-action .cleared-postit .limit-sec {
+  position: absolute;
+  left: 70px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.95rem;
+  font-family: var(--font-mono);
   color: var(--chk-yellow) !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 /* Full-width final test button */

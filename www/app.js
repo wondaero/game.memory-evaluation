@@ -692,10 +692,16 @@ function buildStageSelector() {
       const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">${bestTime.toFixed(3)}s</span>` : '';
 
       btn.innerHTML = `
-        ${cleared ? '<div class="cleared-postit"></div>' : ''}
         <span class="lvl-num-small">${idx + 1}</span>
         <span class="lvl-time-large">${config.showTime}s</span>
         ${bestTimeText}
+        ${cleared ? `
+          <div class="cleared-postit">
+            <span class="stage-number">${idx + 1}</span>
+            <span class="limit-sec">${config.showTime}s</span>
+            ${bestTime !== undefined ? `<span class="duration">${bestTime.toFixed(3)}s</span>` : ''}
+          </div>
+        ` : ''}
       `;
 
       btn.addEventListener('click', () => {
@@ -751,10 +757,16 @@ function buildStageSelector() {
         const bestTime = personalBests[currentSubject][lvl];
         const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">⚡️ ${bestTime.toFixed(3)}s</span>` : '';
         btn.innerHTML = `
-          ${cleared ? '<div class="cleared-postit"></div>' : ''}
           <span class="lvl-num-small">${displayStageNum}</span>
           <span class="lvl-time-large">${config.showTime}s</span>
           ${bestTimeText}
+          ${cleared ? `
+            <div class="cleared-postit">
+              <span class="stage-number">${displayStageNum}</span>
+              <span class="limit-sec">${config.showTime}s</span>
+              ${bestTime !== undefined ? `<span class="duration">⚡️ ${bestTime.toFixed(3)}s</span>` : ''}
+            </div>
+          ` : ''}
         `;
 
         // Touch select to play
@@ -791,11 +803,16 @@ function buildStageSelector() {
           testBtn.classList.add('cleared');
         }
         const testBest = personalBests[currentSubject][testLvl];
-        const testBestText = testBest !== undefined ? ` <span class="test-best">⚡️ 기록: ${testBest.toFixed(3)}s</span>` : '';
+        const testBestText = testBest !== undefined ? ` ⚡️ 기록: ${testBest.toFixed(3)}s` : '';
         testBtn.innerHTML = `
-          ${testCleared ? '<div class="cleared-postit"></div>' : ''}
           <span class="test-title">시험</span>
           <span class="test-time">(제한시간 ${testConfig.showTime}s${testBestText})</span>
+          ${testCleared ? `
+            <div class="cleared-postit">
+              <span class="stage-number">시험</span>
+              <span class="limit-sec">(제한시간 ${testConfig.showTime}s${testBestText})</span>
+            </div>
+          ` : ''}
         `;
 
         testBtn.addEventListener('click', () => {
