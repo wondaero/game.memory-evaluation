@@ -523,10 +523,10 @@ html {
   display: none;
 } */
 
-.btn-level.cleared > span,
+/* .btn-level.cleared > span,
 .btn-test-action.cleared > span {
   display: none !important;
-}
+} */
 
 /* Style handwritten text elements inside the post-it */
 .cleared-postit .stage-number {
