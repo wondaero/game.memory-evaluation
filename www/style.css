@@ -111,6 +111,7 @@ html {
   width: 100%;
   height: 100%;
   max-width: 480px;
+  min-width: 280px;
   /* Centered mobile frame for desktop testing */
   margin: 0 auto;
   overflow: hidden;
@@ -485,31 +486,32 @@ html {
   background-size: 100% 100%;
   z-index: 1;
   pointer-events: none;
-  
-  padding: 6px 8px;
+
+  padding-top: 16px;
 
   /* Flex layout to center content inside the post-it */
   display: flex;
   flex-direction: column;
-  justify-content: space-between; /* distributes space from top to bottom */
+  justify-content: center;
+  /* distributes space from top to bottom */
   align-items: center;
   box-sizing: border-box;
 }
 
 /* organic rotation for cleared level buttons */
-.btn-level.cleared {
+/* .btn-level.cleared {
   transform: rotate(-3deg);
-}
+} */
 
-.btn-level.cleared:nth-child(odd) {
+.btn-level.cleared:nth-child(odd) .cleared-postit {
   transform: rotate(3deg);
 }
 
 /* Hide default white chalk outline box and outer chalk text when cleared */
-.btn-level.cleared:after,
+/* .btn-level.cleared:after,
 .btn-test-action.cleared:after {
   display: none;
-}
+} */
 
 .btn-level.cleared>span,
 .btn-test-action.cleared>span {
@@ -519,26 +521,36 @@ html {
 /* Style handwritten text elements inside the post-it */
 .cleared-postit .stage-number {
   font-size: 0.75rem;
-  color: #2b3a42; /* charcoal pencil */
+  color: #2b3a42;
+  /* charcoal pencil */
   font-weight: 700;
-  align-self: flex-start; /* top-left alignment without absolute positioning */
+  align-self: flex-start;
+  /* top-left alignment without absolute positioning */
   line-height: 1;
   margin: 0;
+  position: absolute;
+  top: 12px;
+  left: 12px;
 }
 
 .cleared-postit .limit-sec {
-  font-size: 1.3rem; /* slightly scaled down to prevent overflow */
+  font-size: 1.3rem;
+  /* slightly scaled down to prevent overflow */
   font-weight: 700;
-  color: #2b3a42; /* charcoal pencil */
+  color: #2b3a42;
+  /* charcoal pencil */
   font-family: var(--font-chalk);
   line-height: 1;
-  margin-top: -2px; /* visual centering adjustment */
+  margin-top: -2px;
+  /* visual centering adjustment */
 }
 
 .cleared-postit .duration {
-  font-size: 0.7rem; /* slightly scaled down to prevent overflow */
+  font-size: 0.7rem;
+  /* slightly scaled down to prevent overflow */
   font-weight: bold;
-  color: #2b3a42; /* charcoal pencil */
+  color: #2b3a42;
+  /* charcoal pencil */
   font-family: var(--font-mono);
   line-height: 1;
   margin: 0;
@@ -554,11 +566,14 @@ html {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) rotate(-4deg);
-  width: calc((100% - 16px) / 3); /* exact same size as level buttons! */
-  aspect-ratio: 1; /* keep square */
+  width: calc((100% - 16px) / 3);
+  /* exact same size as level buttons! */
+  aspect-ratio: 1;
+  /* keep square */
   background: url('post-it.svg') no-repeat center;
   background-size: 100% 100%;
-  z-index: 10; /* draw on top of chalk border */
+  z-index: 10;
+  /* draw on top of chalk border */
   pointer-events: none;
 
   /* Flex centering for '합격' text inside the square post-it card */
@@ -567,12 +582,14 @@ html {
   align-items: center;
   box-sizing: border-box;
   padding-bottom: 4px;
-  
+
   /* Container context for responsive font sizing inside the post-it */
   container-type: size;
-  font-size: 32cqh; /* scales with post-it height */
+  font-size: 32cqh;
+  /* scales with post-it height */
   font-weight: 700;
-  color: #2b3a42; /* charcoal pencil */
+  color: #2b3a42;
+  /* charcoal pencil */
   font-family: var(--font-chalk);
 }
 
@@ -587,7 +604,8 @@ html {
   right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 0.85rem !important; /* slightly smaller to fit perfectly */
+  font-size: 0.85rem !important;
+  /* slightly smaller to fit perfectly */
   color: var(--chk-yellow) !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
   z-index: 2;
