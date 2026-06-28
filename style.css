@@ -481,53 +481,44 @@ html {
   background-size: 100% 100%;
   z-index: 1;
   pointer-events: none;
-  
-  /* Flex centering for nested text elements */
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 3px;
-  box-sizing: border-box;
 }
 
-/* Hide original chalk text elements outside the post-it overlay when cleared to prevent double-rendering */
+/* organic rotation for cleared level buttons */
+.btn-level.cleared {
+  transform: rotate(-3deg);
+}
+.btn-level.cleared:nth-child(odd) {
+  transform: rotate(3deg);
+}
+
+/* Hide default white chalk outline box when cleared */
 .btn-level.cleared:after {
   display: none;
 }
 
-.btn-level.cleared > *:not(.cleared-postit),
-.btn-test-action.cleared > *:not(.cleared-postit) {
-  display: none !important;
-}
-
-/* Make text dark gray (charcoal pencil color) on yellow post-it notes for excellent contrast */
+/* Bring text elements to the front and style in dark pencil grey on cleared post-its */
 .btn-level.cleared .lvl-num-small,
 .btn-level.cleared .lvl-time-large,
 .btn-level.cleared .lvl-best-time {
+  position: relative;
+  z-index: 2;
   color: #2b3a42;
-  /* charcoal pencil */
   text-shadow: none;
 }
 
 /* Center-placed square post-it for wide test buttons */
-.btn-test-action {
+.btn-test-action .test-title {
   position: relative;
+  z-index: 2;
+}
+
+.btn-test-action .test-time {
+  position: absolute;
+  right: 24px;
+  z-index: 2;
 }
 
 .btn-test-action .cleared-postit {
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: none; /* remove default full-screen background */
-  flex-direction: row; /* horizontal text layout */
-  justify-content: center;
-  gap: 8px;
-}
-
-.btn-test-action .cleared-postit:before {
-  content: '';
   position: absolute;
   top: 50%;
   left: 50%;
@@ -536,7 +527,8 @@ html {
   width: 60px;
   background: url('post-it.svg') no-repeat center;
   background-size: 100% 100%;
-  z-index: -1;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .btn-test-action.cleared:after {
