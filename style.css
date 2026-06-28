@@ -414,9 +414,16 @@ html {
 .stage-btn-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(4, 1fr); /* 4 rows of equal height */
-  aspect-ratio: 3 / 4; /* 3:4 ratio guarantees perfect squares for 3x4 grid cells */
+  grid-template-rows: repeat(4, 1fr);
+  /* 4 rows of equal height */
+  aspect-ratio: 3 / 4;
+  /* 3:4 ratio guarantees perfect squares for 3x4 grid cells */
   gap: 8px;
+}
+
+.stage-btn-grid.mock-grid {
+  grid-template-rows: repeat(3, 1fr); /* 3 rows of equal height */
+  aspect-ratio: 1 / 1; /* 1:1 ratio guarantees perfect squares for 3x3 grid cells */
 }
 
 .btn-level {
@@ -559,10 +566,10 @@ html {
 
 /* Test stage grid cell alignment & styling */
 .btn-test-action {
-  grid-column: span 3; /* Span all 3 columns of the grid */
+  grid-column: span 3;
+  /* Span all 3 columns of the grid */
   width: 100%;
-  margin-top: 4px;
-  
+
   display: flex;
   justify-content: center;
   align-items: center;
@@ -584,14 +591,17 @@ html {
 .btn-test-action.unlocked:not(.cleared) .lvl-time-large {
   color: var(--chk-yellow) !important;
   font-family: var(--font-chalk);
-  font-size: 1.15rem; /* Restore normal chalk size for wide display */
+  font-size: 1.15rem;
+  /* Restore normal chalk size for wide display */
 }
 
 .btn-test-action.unlocked:not(.cleared) .lvl-num-small {
   color: var(--chk-yellow) !important;
   opacity: 0.9;
-  font-size: 0.75rem; /* Restore normal chalk size for wide display */
-  position: static; /* Let it sit side by side with the limit text */
+  font-size: 0.75rem;
+  /* Restore normal chalk size for wide display */
+  position: static;
+  /* Let it sit side by side with the limit text */
   margin-right: 8px;
 }
 
@@ -617,7 +627,8 @@ html {
 
 /* Force show the limit text on the right side of the board when cleared */
 .btn-test-action.cleared .lvl-time-large {
-  display: block !important; /* Override .btn-level.cleared>span display:none */
+  display: block !important;
+  /* Override .btn-level.cleared>span display:none */
   position: absolute;
   right: 12px;
   top: 50%;
@@ -635,13 +646,14 @@ html {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) rotate(-4deg);
-  width: calc((100% - 16px) / 3); /* matches level buttons! */
+  width: calc((100% - 16px) / 3);
+  /* matches level buttons! */
   aspect-ratio: 1;
   background: url('post-it.svg') no-repeat center;
   background-size: 100% 100%;
   z-index: 10;
   pointer-events: none;
-  
+
   display: flex;
   flex-direction: column;
   justify-content: center;

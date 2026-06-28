@@ -690,7 +690,7 @@ function buildStageSelector() {
     mockSection.appendChild(mockTitle);
 
     const mockGrid = document.createElement('div');
-    mockGrid.className = 'stage-btn-grid';
+    mockGrid.className = 'stage-btn-grid mock-grid';
 
     mockLevels.forEach((config, idx) => {
       const lvl = config.level;
