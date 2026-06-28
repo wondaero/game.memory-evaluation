@@ -153,6 +153,7 @@ html {
   transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   padding: 24px;
+  overflow-x: hidden; /* Prevent horizontal layout overflow */
 }
 
 .screen.active {
@@ -373,6 +374,7 @@ html {
 .stages-scroll-container {
   padding-top: 50px;
   overflow-y: auto;
+  overflow-x: hidden; /* Prevent horizontal scrollbar from tilted post-its */
   padding-bottom: 24px;
 }
 
@@ -400,9 +402,7 @@ html {
   font-size: 1.5rem;
 }
 
-.grade-tag {
-  color: var(--color-primary-light);
-}
+
 
 .stage-btn-grid {
   display: grid;
@@ -1610,76 +1610,38 @@ input:checked+.slider:before {
 /* Badge-specific background fill and text color contrast overrides */
 .subject-badge.grade-9,
 .game-grade-badge.grade-9,
-.result-val.grade-9 {
-  background: var(--chk-white);
-  color: #fff;
-  border-color: var(--chk-white);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
+.result-val.grade-9,
 .subject-badge.grade-8,
 .game-grade-badge.grade-8,
-.result-val.grade-8 {
-  background: var(--color-grade-8);
-  color: #fff;
-  border-color: var(--color-grade-8);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
+.result-val.grade-8,
 .subject-badge.grade-7,
 .game-grade-badge.grade-7,
 .result-val.grade-7 {
-  background: var(--color-grade-7);
-  color: #fff;
-  border-color: var(--color-grade-7);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  color: var(--chk-white);
 }
 
 .subject-badge.grade-6,
 .game-grade-badge.grade-6,
-.result-val.grade-6 {
-  background: var(--color-grade-6);
-  color: #fff;
-  border-color: var(--color-grade-6);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
+.result-val.grade-6,
 .subject-badge.grade-5,
 .game-grade-badge.grade-5,
-.result-val.grade-5 {
-  background: var(--color-grade-5);
-  color: #fff;
-  border-color: var(--color-grade-5);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-}
-
+.result-val.grade-5,
 .subject-badge.grade-4,
 .game-grade-badge.grade-4,
 .result-val.grade-4 {
-  background: var(--color-grade-4);
-  color: #fff;
-  border-color: var(--color-grade-4);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  color: var(--chk-blue);
 }
 
 .subject-badge.grade-3,
 .game-grade-badge.grade-3,
-.result-val.grade-3 {
-  background: var(--color-grade-3);
-  color: #0f172a;
-  /* Yellow text contrast */
-  border-color: var(--color-grade-3);
-  text-shadow: none;
-}
-
+.result-val.grade-3,
 .subject-badge.grade-2,
 .game-grade-badge.grade-2,
 .result-val.grade-2 {
-  background: var(--color-grade-2);
-  color: #fff;
-  border-color: var(--color-grade-2);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  color: var(--chk-red);
 }
+
+
 
 /* Rainbow border & flow keyframes */
 @keyframes rainbow-border {
