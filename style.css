@@ -414,11 +414,12 @@ html {
 .stage-btn-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, 1fr); /* 4 rows of equal height */
+  aspect-ratio: 3 / 4; /* 3:4 ratio guarantees perfect squares for 3x4 grid cells */
   gap: 8px;
 }
 
 .btn-level {
-  aspect-ratio: 1;
   background: rgba(255, 255, 255, 0.015);
   border-radius: 6px;
   color: var(--text-muted);
@@ -559,7 +560,6 @@ html {
 /* Test stage grid cell alignment & styling */
 .btn-test-action {
   grid-column: span 3; /* Span all 3 columns of the grid */
-  height: calc((100% - 16px) / 3); /* EXACT same height as stage buttons to prevent layout collapse */
   width: 100%;
   margin-top: 4px;
   
