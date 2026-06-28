@@ -482,12 +482,13 @@ html {
   z-index: 1;
   pointer-events: none;
   
+  padding: 6px 8px;
+
   /* Flex layout to center content inside the post-it */
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between; /* distributes space from top to bottom */
   align-items: center;
-  gap: 3px;
   box-sizing: border-box;
 }
 
@@ -495,6 +496,7 @@ html {
 .btn-level.cleared {
   transform: rotate(-3deg);
 }
+
 .btn-level.cleared:nth-child(odd) {
   transform: rotate(3deg);
 }
@@ -505,33 +507,37 @@ html {
   display: none;
 }
 
-.btn-level.cleared > span,
-.btn-test-action.cleared > span {
+.btn-level.cleared>span,
+.btn-test-action.cleared>span {
   display: none !important;
 }
 
 /* Style handwritten text elements inside the post-it */
 .cleared-postit .stage-number {
-  position: absolute;
-  top: 6px;
-  left: 8px;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: #2b3a42; /* charcoal pencil */
   font-weight: 700;
+  align-self: flex-start; /* top-left alignment without absolute positioning */
+  line-height: 1;
+  margin: 0;
 }
 
 .cleared-postit .limit-sec {
-  font-size: 1.6rem;
+  font-size: 1.3rem; /* slightly scaled down to prevent overflow */
   font-weight: 700;
   color: #2b3a42; /* charcoal pencil */
   font-family: var(--font-chalk);
+  line-height: 1;
+  margin-top: -2px; /* visual centering adjustment */
 }
 
 .cleared-postit .duration {
-  font-size: 0.8rem;
+  font-size: 0.7rem; /* slightly scaled down to prevent overflow */
   font-weight: bold;
   color: #2b3a42; /* charcoal pencil */
   font-family: var(--font-mono);
+  line-height: 1;
+  margin: 0;
 }
 
 /* Center-placed square post-it for wide test buttons */
@@ -550,7 +556,7 @@ html {
   background-size: 100% 100%;
   z-index: 1;
   pointer-events: none;
-  
+
   /* Reset flex layout for test button absolute alignment */
   display: block;
 }
@@ -566,6 +572,9 @@ html {
   font-family: var(--font-chalk);
   color: #2b3a42;
   white-space: nowrap;
+  text-align: center;
+  width: auto;
+  align-self: auto;
 }
 
 /* Position time limit text outside the centered post-it on the chalkboard */
