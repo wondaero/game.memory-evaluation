@@ -153,7 +153,8 @@ html {
   transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   padding: 24px;
-  overflow-x: hidden; /* Prevent horizontal layout overflow */
+  overflow-x: hidden;
+  /* Prevent horizontal layout overflow */
 }
 
 .screen.active {
@@ -374,7 +375,8 @@ html {
 .stages-scroll-container {
   padding-top: 50px;
   overflow-y: auto;
-  overflow-x: hidden; /* Prevent horizontal scrollbar from tilted post-its */
+  overflow-x: hidden;
+  /* Prevent horizontal scrollbar from tilted post-its */
   padding-bottom: 24px;
 }
 
@@ -468,15 +470,6 @@ html {
   cursor: not-allowed;
 }
 
-/* Force level button text elements to stack on top of the post-it */
-.btn-level .lvl-num-small,
-.btn-level .lvl-time-large,
-.btn-level .lvl-best-time {
-  position: relative;
-  z-index: 2;
-  transition: color 0.2s ease;
-}
-
 /* Post-it Sticker Style for Cleared Stages */
 .cleared-postit {
   position: absolute;
@@ -488,13 +481,20 @@ html {
   background-size: 100% 100%;
   z-index: 1;
   pointer-events: none;
-  /* click-through to button */
+  
+  /* Flex centering for nested text elements */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  box-sizing: border-box;
 }
 
 /* Hide default white chalk outline box when cleared */
-/* .btn-level.cleared:after {
+.btn-level.cleared:after {
   display: none;
-} */
+}
 
 /* Make text dark gray (charcoal pencil color) on yellow post-it notes for excellent contrast */
 .btn-level.cleared .lvl-num-small,
@@ -503,6 +503,45 @@ html {
   color: #2b3a42;
   /* charcoal pencil */
   text-shadow: none;
+}
+
+/* Center-placed square post-it for wide test buttons */
+.btn-test-action {
+  position: relative;
+}
+
+.btn-test-action .cleared-postit {
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: none; /* remove default full-screen background */
+  flex-direction: row; /* horizontal text layout */
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-test-action .cleared-postit:before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  height: 60px;
+  width: 60px;
+  background: url('post-it.svg') no-repeat center;
+  background-size: 100% 100%;
+  z-index: -1;
+}
+
+.btn-test-action.cleared:after {
+  display: none;
+}
+
+.btn-test-action.cleared .test-title,
+.btn-test-action.cleared .test-time {
+  color: #2b3a42 !important;
+  text-shadow: none !important;
 }
 
 /* Full-width final test button */

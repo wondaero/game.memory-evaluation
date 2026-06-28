@@ -691,12 +691,21 @@ function buildStageSelector() {
       const bestTime = personalBests[currentSubject][lvl];
       const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">${bestTime.toFixed(3)}s</span>` : '';
 
-      btn.innerHTML = `
-      <span class="lvl-num-small">${idx + 1}</span>
-        <span class="lvl-time-large">${config.showTime}s</span>
-        ${bestTimeText}
-        ${cleared ? '<div class="cleared-postit"></div>' : ''}
-      `;
+      if (cleared) {
+        btn.innerHTML = `
+          <div class="cleared-postit">
+            <span class="lvl-num-small">${idx + 1}</span>
+            <span class="lvl-time-large">${config.showTime}s</span>
+            ${bestTimeText}
+          </div>
+        `;
+      } else {
+        btn.innerHTML = `
+          <span class="lvl-num-small">${idx + 1}</span>
+          <span class="lvl-time-large">${config.showTime}s</span>
+          ${bestTimeText}
+        `;
+      }
 
       btn.addEventListener('click', () => {
         audio.playClick();
@@ -750,12 +759,21 @@ function buildStageSelector() {
         }
         const bestTime = personalBests[currentSubject][lvl];
         const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">⚡️ ${bestTime.toFixed(3)}s</span>` : '';
-        btn.innerHTML = `
-        <span class="lvl-num-small">${displayStageNum}</span>
-          <span class="lvl-time-large">${config.showTime}s</span>
-          ${bestTimeText}
-          ${cleared ? '<div class="cleared-postit"></div>' : ''}
-        `;
+        if (cleared) {
+          btn.innerHTML = `
+            <div class="cleared-postit">
+              <span class="lvl-num-small">${displayStageNum}</span>
+              <span class="lvl-time-large">${config.showTime}s</span>
+              ${bestTimeText}
+            </div>
+          `;
+        } else {
+          btn.innerHTML = `
+            <span class="lvl-num-small">${displayStageNum}</span>
+            <span class="lvl-time-large">${config.showTime}s</span>
+            ${bestTimeText}
+          `;
+        }
 
         // Touch select to play
         btn.addEventListener('click', () => {
@@ -792,11 +810,19 @@ function buildStageSelector() {
         }
         const testBest = personalBests[currentSubject][testLvl];
         const testBestText = testBest !== undefined ? ` <span class="test-best">⚡️ 기록: ${testBest.toFixed(3)}s</span>` : '';
-        testBtn.innerHTML = `
-          <span class="test-title">시험</span>
-          <span class="test-time">(제한시간 ${testConfig.showTime}s${testBestText})</span>
-          ${testCleared ? '<div class="cleared-postit"></div>' : ''}
-        `;
+        if (testCleared) {
+          testBtn.innerHTML = `
+            <div class="cleared-postit">
+              <span class="test-title">시험</span>
+              <span class="test-time">(제한시간 ${testConfig.showTime}s${testBestText})</span>
+            </div>
+          `;
+        } else {
+          testBtn.innerHTML = `
+            <span class="test-title">시험</span>
+            <span class="test-time">(제한시간 ${testConfig.showTime}s${testBestText})</span>
+          `;
+        }
 
         testBtn.addEventListener('click', () => {
           audio.playClick();
