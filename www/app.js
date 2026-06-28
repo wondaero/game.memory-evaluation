@@ -589,6 +589,14 @@ function showModal(modalName) {
     }
   });
 
+  // Sync settings UI switches with current audio state when opening settings
+  if (modalName === 'settings') {
+    const bgmToggle = document.getElementById('toggleBgm');
+    const sfxToggle = document.getElementById('toggleSfx');
+    if (bgmToggle) bgmToggle.checked = audio.bgmEnabled;
+    if (sfxToggle) sfxToggle.checked = audio.sfxEnabled;
+  }
+
   // Push modal to state without hash if it's not already in the state
   const currentState = history.state || {};
   if (currentState.modal !== modalName) {

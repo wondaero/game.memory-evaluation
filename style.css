@@ -1234,51 +1234,57 @@ html {
   color: var(--text-muted);
 }
 
-/* Custom switch */
+/* Chalk-style settings toggle button */
 .switch {
   position: relative;
   display: inline-block;
-  width: 44px;
-  height: 24px;
+  cursor: pointer;
+  user-select: none;
 }
 
 .switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
+  display: none; /* Hide default input entirely */
 }
 
+/* Custom chalk text button container */
 .slider {
-  position: absolute;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(255, 255, 255, 0.1);
-  transition: .2s;
-  border-radius: 34px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-family: var(--font-chalk);
+  font-size: 1.1rem;
+  text-align: center;
+  min-width: 50px;
+  
+  /* Default state (OFF): dimmed white chalk, dashed border */
+  color: rgba(255, 255, 255, 0.35);
+  border: 1.5px dashed rgba(255, 255, 255, 0.25);
+  background: transparent;
+  transition: all 0.25s ease;
+  box-sizing: border-box;
 }
 
+/* Default state (OFF) content text */
 .slider:before {
-  position: absolute;
-  content: "";
-  height: 16px;
-  width: 16px;
-  left: 3px;
-  bottom: 3px;
-  background-color: white;
-  transition: .2s;
-  border-radius: 50%;
+  content: "꺼짐";
 }
 
-input:checked+.slider {
-  background-color: var(--color-primary);
+/* Checked state (ON): yellow chalk, hand-drawn outline box */
+input:checked + .slider {
+  color: var(--chk-yellow) !important;
+  border: 1.5px solid transparent;
+  background: url(style-rect-yellow.svg) no-repeat center/100% 100%;
 }
 
-input:checked+.slider:before {
-  transform: translateX(20px);
+/* Checked state (ON) content text */
+input:checked + .slider:before {
+  content: "켜짐";
+}
+
+/* Active touch feedback */
+.switch:active .slider {
+  transform: scale(0.95);
 }
 
 /* -------------------------------------------------------------------------- */
