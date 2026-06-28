@@ -560,7 +560,7 @@ html {
 .btn-test-action {
   grid-column: span 3; /* Span all 3 columns of the grid */
   aspect-ratio: auto; /* Reset square aspect ratio */
-  height: 40px; /* Match chalkboard line height */
+  height: calc((100% - 16px) / 3); /* EXACT same height as the stage buttons */
   width: 100%;
   margin-top: 4px;
   
