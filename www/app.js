@@ -485,6 +485,14 @@ function changeScreen(screenName) {
     return;
   }
 
+  // 1. Show the loading overlay immediately
+  const loadingOverlay = document.getElementById('loadingOverlay');
+  if (loadingOverlay) {
+    loadingOverlay.style.display = 'flex';
+    loadingOverlay.classList.remove('fade-out');
+  }
+
+  // 2. Switch screen active classes
   Object.keys(screens).forEach(key => {
     if (key === screenName) {
       screens[key].classList.add('active');
@@ -492,6 +500,16 @@ function changeScreen(screenName) {
       screens[key].classList.remove('active');
     }
   });
+
+  // 3. Wait a tiny paint frame (150ms) before fading out smoothly
+  if (loadingOverlay) {
+    setTimeout(() => {
+      loadingOverlay.classList.add('fade-out');
+      setTimeout(() => {
+        loadingOverlay.style.display = 'none';
+      }, 450);
+    }, 150);
+  }
 }
 
 let isModalProgrammaticClose = false;
@@ -512,8 +530,9 @@ function navigateTo(screenName) {
   }
 
   if (screenName === 'home') {
-    // When navigating to home screen, reset the history stack to avoid stacking screen navigation entries.
-    history.replaceState({ screen: 'home' }, '');
+    // Reset history stack for home and insert exit_intercept below it
+    history.replaceState({ screen: 'exit_intercept' }, '');
+    history.pushState({ screen: 'home' }, '');
     changeScreen('home');
   } else {
     if (screenName === 'stages') {
@@ -533,6 +552,14 @@ window.addEventListener('popstate', (event) => {
   }
 
   const state = event.state || {};
+
+  // Intercept exit state to show Quit Confirmation modal
+  if (state.screen === 'exit_intercept') {
+    showModal('quitConfirm');
+    // Restore the home state so clicking back again will trigger the intercept again
+    history.pushState({ screen: 'home' }, '');
+    return;
+  }
 
   // Handle modal back navigation (browser back button popped the state)
   const activeModal = getActiveModal();
@@ -1025,9 +1052,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   loadClearedLevels();
 
-  // Initialize history state to home
+  // Initialize history state with exit intercept
   if (!history.state) {
-    history.replaceState({ screen: 'home' }, '');
+    history.replaceState({ screen: 'exit_intercept' }, '');
+    history.pushState({ screen: 'home' }, '');
   }
 
   // Restore screen state on initial load/refresh (SPA state synchronization)
@@ -1372,15 +1400,5 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }, { passive: false });
 
-  // 6. Hide loading overlay after browser layout and paint are fully resolved
-  const loadingOverlay = document.getElementById('loadingOverlay');
-  if (loadingOverlay) {
-    // Wait a tiny frame (100ms) to ensure browser has completed layout and paint of the initial screen
-    setTimeout(() => {
-      loadingOverlay.classList.add('fade-out');
-      setTimeout(() => {
-        loadingOverlay.style.display = 'none';
-      }, 450);
-    }, 100);
-  }
+  // No duplicate loading overlay fade-out needed here as changeScreen manages it centrally.
 });

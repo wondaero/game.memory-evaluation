@@ -423,7 +423,6 @@ html {
 .grade-section-title {
   font-size: 0.85rem;
   color: var(--text-muted);
-  margin-bottom: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -450,11 +449,13 @@ html {
   font-size: 1.1rem;
   color: var(--text-muted);
   transition: transform 0.2s ease;
-  transform: rotate(90deg); /* Points UP (ㅗ) when open */
+  transform: rotate(90deg);
+  /* Points UP (ㅗ) when open */
 }
 
 .grade-section.collapsed .grade-section-title::after {
-  transform: rotate(-90deg); /* Points DOWN (ㅜ) when closed */
+  transform: rotate(-90deg);
+  /* Points DOWN (ㅜ) when closed */
 }
 
 /* Hide grid when collapsed */
@@ -472,6 +473,7 @@ html {
   aspect-ratio: 3 / 4;
   /* 3:4 ratio guarantees perfect squares for 3x4 grid cells */
   gap: 8px;
+  margin-top: 12px;
 }
 
 .stage-btn-grid.mock-grid {
