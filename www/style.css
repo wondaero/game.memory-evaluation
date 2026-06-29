@@ -912,6 +912,7 @@ html {
   stroke: rgba(255, 255, 255, 0.12);
   stroke-width: 4;
   stroke-linecap: round;
+  filter: url(#filter0_g_117_256);
 }
 
 /* Main animated colored chalk line with glow */
@@ -921,18 +922,18 @@ html {
   stroke-linecap: round;
   stroke-dasharray: 120;
   stroke-dashoffset: 0;
-  filter: drop-shadow(0 0 3px rgba(165, 214, 167, 0.6));
+  filter: drop-shadow(0 0 3px rgba(165, 214, 167, 0.6)) url(#filter0_g_117_256);
   transition: stroke 0.2s ease, filter 0.2s ease;
 }
 
 .timer-fill-line.warning {
   stroke: var(--chk-yellow) !important;
-  filter: drop-shadow(0 0 3px rgba(255, 245, 157, 0.6));
+  filter: drop-shadow(0 0 3px rgba(255, 245, 157, 0.6)) url(#filter0_g_117_256);
 }
 
 .timer-fill-line.critical {
   stroke: var(--chk-red) !important;
-  filter: drop-shadow(0 0 3px rgba(255, 138, 138, 0.6));
+  filter: drop-shadow(0 0 3px rgba(255, 138, 138, 0.6)) url(#filter0_g_117_256);
 }
 
 /* Countdown big display overlay */
