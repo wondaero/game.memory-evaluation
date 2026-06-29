@@ -41,21 +41,26 @@
 }
 
 /* Strengthen font-weight and readability of chalk-drawn text */
-h1, h2, h3, h4, h5, h6, 
-.game-title, 
-.chalk-duty, 
-.btn, 
-.btn-style1, 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.game-title,
+.chalk-duty,
+.btn,
+.btn-style1,
 .btn-level,
 .btn-level span,
-.grade-tag, 
+.grade-tag,
 .cleared-postit span,
-.countdown-overlay span, 
-.modal-title, 
+.countdown-overlay span,
+.modal-title,
 .modal-content,
-.toast-message, 
-.toast-promotion, 
-.all-clear-badge, 
+.toast-message,
+.toast-promotion,
+.all-clear-badge,
 .supervisor-master {
   font-weight: 800 !important;
 }
@@ -425,10 +430,6 @@ html {
   cursor: pointer;
   user-select: none;
   padding: 6px 12px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px dashed rgba(255, 255, 255, 0.08);
-  border-radius: 6px;
-  transition: background 0.2s ease;
 }
 
 .grade-section-title:active {
@@ -441,15 +442,19 @@ html {
 
 /* Chalk style dropdown expand/collapse arrow indicator */
 .grade-section-title::after {
-  content: '▼';
+  content: '';
+  background: url(icon-chevron1.svg) no-repeat center/auto 18px;
+  width: 30px;
+  height: 30px;
   font-family: var(--font-chalk);
   font-size: 1.1rem;
   color: var(--text-muted);
   transition: transform 0.2s ease;
+  transform: rotate(90deg); /* Points UP (ㅗ) when open */
 }
 
 .grade-section.collapsed .grade-section-title::after {
-  transform: rotate(-90deg); /* point right when collapsed */
+  transform: rotate(-90deg); /* Points DOWN (ㅜ) when closed */
 }
 
 /* Hide grid when collapsed */
@@ -949,7 +954,8 @@ html {
   width: 100%;
   height: 20px;
   position: relative;
-  overflow: visible; /* Prevent clipping of the displacement filter bounds */
+  overflow: visible;
+  /* Prevent clipping of the displacement filter bounds */
 }
 
 .timer-track svg {

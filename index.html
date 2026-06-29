@@ -63,7 +63,9 @@
     <!-- 2. STAGES SCREEN -->
     <section id="screenStages" class="screen screen-stage">
       <header class="screen-header">
-        <button id="btnStagesBack" class="btn-back">〈</button>
+        <button id="btnStagesBack" class="btn-back">
+          <img src="icon-chevron1.svg" height="30" />
+        </button>
         <div class="stages-header-title-wrapper">
           <h2 id="stagesTitle">언어영역</h2>
           <span id="stagesBestRecord" class="stages-best-record grade-tag">몇등급</span>
@@ -125,15 +127,18 @@
               <path class="timer-track-line" d="M8 9H128" filter="url(#filter0_g_117_256)"></path>
               <!-- Foreground fill line (glowing/chalk colored, animated via dashoffset!) -->
               <path id="timerBar" class="timer-fill-line" d="M8 9H128" filter="url(#filter0_g_117_256)"></path>
-              
+
               <defs>
-                <filter id="filter0_g_117_256" x="0" y="0" width="136" height="18" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-                  <feFlood flood-opacity="0" result="BackgroundImageFix"/>
-                  <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
-                  <feTurbulence type="fractalNoise" baseFrequency="0.125 0.066666670143604279" numOctaves="3" seed="3149" />
-                  <feDisplacementMap in="shape" scale="16" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
+                <filter id="filter0_g_117_256" x="0" y="0" width="136" height="18" filterUnits="userSpaceOnUse"
+                  color-interpolation-filters="sRGB">
+                  <feFlood flood-opacity="0" result="BackgroundImageFix" />
+                  <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape" />
+                  <feTurbulence type="fractalNoise" baseFrequency="0.125 0.066666670143604279" numOctaves="3"
+                    seed="3149" />
+                  <feDisplacementMap in="shape" scale="16" xChannelSelector="R" yChannelSelector="G"
+                    result="displacedImage" width="100%" height="100%" />
                   <feMerge result="effect1_texture_117_256">
-                    <feMergeNode in="displacedImage"/>
+                    <feMergeNode in="displacedImage" />
                   </feMerge>
                 </filter>
               </defs>
