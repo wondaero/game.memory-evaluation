@@ -367,7 +367,6 @@ const modals = {
 
 const hud = {
   grade: document.getElementById('hudGrade'),
-  level: document.getElementById('hudLevel'),
   timerText: document.getElementById('hudTimerText'),
   timerBar: document.getElementById('timerBar'),
   lives: document.getElementById('hudLives'),
@@ -459,7 +458,7 @@ function loadClearedLevels() {
   // Temporary test mock: Clear the 9 normal stages of Grade 8 for Korean with mock records
   const g8NormalLevels = STAGE_DATA.filter(s => s.grade === 8 && !s.test && s.type !== 'mock_exam');
   clearedLevels['korean'] = g8NormalLevels.map(s => s.level);
-  
+
   // Populate mock best times (durations) in localStorage so they show up on the post-it stickers
   const mockTimes = [3.423, 4.102, 3.890, 4.512, 3.789, 4.234, 3.990, 4.150, 3.654];
   let updatedRecord = false;
@@ -939,7 +938,6 @@ function loadAndStartStage(stageIndex) {
   // Update HUD information
   const config = STAGE_DATA[stageIndex];
   const innerStageNum = ((config.stageNum - 1) % 10) + 1;
-  hud.level.textContent = config.test ? '최종 시험' : `${innerStageNum}단계`;
   hud.grade.textContent = `${config.grade}등급`;
   hud.grade.className = `game-grade-badge grade-${config.grade}`;
   hud.targetNumber.textContent = engine.currentTargetValue;
@@ -968,8 +966,13 @@ function loadAndStartStage(stageIndex) {
 
 
   hud.timerText.textContent = `${config.showTime.toFixed(3)}s`;
-  hud.timerBar.style.transform = 'scaleX(1)';
-  hud.timerBar.className = 'timer-fill';
+  if (hud.timerBar.tagName === 'path') {
+    hud.timerBar.style.strokeDashoffset = '0';
+    hud.timerBar.className = 'timer-fill-line';
+  } else {
+    hud.timerBar.style.transform = 'scaleX(1)';
+    hud.timerBar.className = 'timer-fill';
+  }
 
   updateHudLives();
 
@@ -1026,22 +1029,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     },
 
     onTick: (percentage, msRemaining) => {
-      hud.timerBar.style.transform = `scaleX(${percentage / 100})`;
+      const isSvg = (hud.timerBar.tagName === 'path');
+      if (isSvg) {
+        hud.timerBar.style.strokeDashoffset = 120 * (1 - percentage / 100);
+      } else {
+        hud.timerBar.style.transform = `scaleX(${percentage / 100})`;
+      }
       hud.timerText.textContent = `${(msRemaining / 1000).toFixed(3)}s`;
 
+      const baseClass = isSvg ? 'timer-fill-line' : 'timer-fill';
       if (percentage > 50) {
-        hud.timerBar.className = 'timer-fill';
+        hud.timerBar.className = baseClass;
       } else if (percentage > 25) {
-        hud.timerBar.className = 'timer-fill warning';
+        hud.timerBar.className = `${baseClass} warning`;
       } else {
-        hud.timerBar.className = 'timer-fill critical';
+        hud.timerBar.className = `${baseClass} critical`;
       }
     },
 
     onMemorizeEnd: () => {
       hud.targetNumber.textContent = engine.currentTargetValue;
       hud.timerText.textContent = '터치 시작!';
-      hud.timerBar.style.transform = 'scaleX(0)'; // Drain timer completely
+      if (hud.timerBar.tagName === 'path') {
+        hud.timerBar.style.strokeDashoffset = '120';
+      } else {
+        hud.timerBar.style.transform = 'scaleX(0)'; // Drain timer completely
+      }
       audio.playTick(); // Play alert tick
     },
 
