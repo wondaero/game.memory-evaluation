@@ -867,16 +867,9 @@ html {
 
 .timer-labels {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end; /* Align timer text to the right */
   align-items: center;
   margin-bottom: 6px;
-}
-
-.mode-label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--text-muted);
 }
 
 .timer-text {

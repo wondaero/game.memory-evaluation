@@ -368,11 +368,10 @@ const modals = {
 const hud = {
   grade: document.getElementById('hudGrade'),
   level: document.getElementById('hudLevel'),
-  lives: document.getElementById('hudLives'),
-  targetNumber: document.getElementById('hudTargetNumber'),
-  mode: document.getElementById('hudMode'),
   timerText: document.getElementById('hudTimerText'),
-  timerBar: document.getElementById('timerBar')
+  timerBar: document.getElementById('timerBar'),
+  lives: document.getElementById('hudLives'),
+  targetNumber: document.getElementById('hudTargetNumber')
 };
 
 const gridContainer = document.getElementById('gridContainer');
@@ -968,13 +967,6 @@ function loadAndStartStage(stageIndex) {
   }
 
 
-  // Set labels
-  let modeName = '기본 고정';
-  if (config.mode === 'contiguous_random') modeName = '연속 랜덤';
-  else if (config.mode === 'random_spread') {
-    modeName = config.gridSize === 5 ? '무작위 분포 + 위치 랜덤' : '무작위 분포';
-  }
-  hud.mode.textContent = modeName;
   hud.timerText.textContent = `${config.showTime.toFixed(3)}s`;
   hud.timerBar.style.transform = 'scaleX(1)';
   hud.timerBar.className = 'timer-fill';
