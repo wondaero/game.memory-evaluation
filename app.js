@@ -507,7 +507,9 @@ function getActiveModal() {
 function navigateTo(screenName) {
   closeAllModals(true); // Visually close all modals immediately without triggering history.back()
 
-  if (screenName !== 'game') {
+  if (screenName === 'game') {
+    isGameActive = true;
+  } else {
     isGameActive = false;
   }
 
