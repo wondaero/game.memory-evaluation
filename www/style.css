@@ -423,7 +423,6 @@ html {
 .grade-section-title {
   font-size: 0.85rem;
   color: var(--text-muted);
-  margin-bottom: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -450,11 +449,13 @@ html {
   font-size: 1.1rem;
   color: var(--text-muted);
   transition: transform 0.2s ease;
-  transform: rotate(90deg); /* Points UP (ㅗ) when open */
+  transform: rotate(90deg);
+  /* Points UP (ㅗ) when open */
 }
 
 .grade-section.collapsed .grade-section-title::after {
-  transform: rotate(-90deg); /* Points DOWN (ㅜ) when closed */
+  transform: rotate(-90deg);
+  /* Points DOWN (ㅜ) when closed */
 }
 
 /* Hide grid when collapsed */
@@ -472,6 +473,7 @@ html {
   aspect-ratio: 3 / 4;
   /* 3:4 ratio guarantees perfect squares for 3x4 grid cells */
   gap: 8px;
+  margin-top: 12px;
 }
 
 .stage-btn-grid.mock-grid {
@@ -622,28 +624,25 @@ html {
   transform: none;
 }
 
-/* Yellow chalk theme for unlocked test button */
-.btn-test-action.unlocked {
-  color: var(--chk-yellow) !important;
+/* Yellow chalk theme for unlocked test button (higher specificity using ID screenStages) */
+#screenStages .btn-test-action.unlocked {
+  color: var(--chk-yellow);
   cursor: pointer;
 }
 
-.btn-test-action.unlocked .lvl-time-large {
-  color: var(--chk-yellow) !important;
+#screenStages .btn-test-action.unlocked .lvl-time-large {
+  color: var(--chk-yellow);
   font-family: var(--font-chalk);
   font-size: 1.15rem;
-  /* Restore normal chalk size for wide display */
 }
 
-.btn-test-action .lvl-num-small {
-  color: var(--chk-yellow) !important;
+#screenStages .btn-test-action.unlocked .lvl-num-small {
+  color: var(--chk-yellow);
   opacity: 0.9;
   font-size: 1.2rem;
-  /* Restore normal chalk size for wide display */
   position: relative;
   top: 0;
   left: 0;
-  /* Let it sit side by side with the limit text */
 }
 
 .btn-test-action.unlocked:after {
@@ -982,12 +981,12 @@ html {
 }
 
 .timer-fill-line.warning {
-  stroke: var(--chk-yellow) !important;
+  stroke: var(--chk-yellow);
   filter: drop-shadow(0 0 3px rgba(255, 245, 157, 0.6)) url(#filter0_g_117_256);
 }
 
 .timer-fill-line.critical {
-  stroke: var(--chk-red) !important;
+  stroke: var(--chk-red);
   filter: drop-shadow(0 0 3px rgba(255, 138, 138, 0.6)) url(#filter0_g_117_256);
 }
 
@@ -1017,7 +1016,7 @@ html {
   font-size: 8rem;
   /* Giant chalk number */
   font-weight: 800;
-  color: var(--chk-yellow) !important;
+  color: var(--chk-yellow);
   /* Yellow chalk color */
   font-family: var(--font-chalk);
   /* Hand-written chalk font */
@@ -1245,7 +1244,7 @@ html {
 
 /* Checked state (ON): yellow chalk, hand-drawn outline box */
 input:checked+.slider {
-  color: var(--chk-yellow) !important;
+  color: var(--chk-yellow);
   border: 1.5px solid transparent;
   background: url(style-rect-yellow.svg) no-repeat center/100% 100%;
 }
