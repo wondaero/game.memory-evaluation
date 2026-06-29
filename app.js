@@ -270,6 +270,7 @@ let isCountdownPaused = false;
 let currentStageIndex = 0;
 let nextStageIndexToLoad = null;
 let engine = null;
+let isGameActive = false;
 
 // Triggers device vibration haptic feedback
 function triggerVibration(pattern) {
@@ -479,6 +480,13 @@ function loadClearedLevels() {
 // 3. UI Actions / Navigation Coordination
 // --------------------------------------------------------------------------
 function changeScreen(screenName) {
+  // Prevent direct access to the game screen if no active game is running (e.g. browser reload)
+  if (screenName === 'game' && !isGameActive) {
+    alert('잘못된 접근입니다.');
+    navigateTo('home');
+    return;
+  }
+
   Object.keys(screens).forEach(key => {
     if (key === screenName) {
       screens[key].classList.add('active');
@@ -498,6 +506,10 @@ function getActiveModal() {
 // Intercept browser back navigation (SPA Routing)
 function navigateTo(screenName) {
   closeAllModals(true); // Visually close all modals immediately without triggering history.back()
+
+  if (screenName !== 'game') {
+    isGameActive = false;
+  }
 
   if (screenName === 'home') {
     // When navigating to home screen, reset the history stack to avoid stacking screen navigation entries.
@@ -568,6 +580,10 @@ window.addEventListener('popstate', (event) => {
   }
 
   // Normal back transition behavior for non-game screens
+  if (state.screen !== 'game') {
+    isGameActive = false;
+  }
+
   if (state.screen === 'stages') {
     buildStageSelector();
     changeScreen('stages');
@@ -898,6 +914,8 @@ function runCountdownOverlay() {
 function loadAndStartStage(stageIndex) {
   if (!engine) return;
 
+  isGameActive = true;
+
   // Cancel active schedules
   if (activeCountdownTimer) {
     clearInterval(activeCountdownTimer);
@@ -977,6 +995,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!history.state) {
     history.replaceState({ screen: 'home' }, '');
   }
+
+  // Restore screen state on initial load/refresh (SPA state synchronization)
+  const startScreen = (history.state && history.state.screen) || 'home';
+  if (startScreen === 'stages') {
+    buildStageSelector();
+  }
+  changeScreen(startScreen);
 
   // 2. Initialize Game Engine
   engine = new GameEngine({
