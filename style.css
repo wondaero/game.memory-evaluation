@@ -153,14 +153,7 @@ html {
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* Hide wooden frame by blending it into the wall when modal is open */
-.app-viewport:has(.modal-overlay.active) {
-  border-color: #f4f0e6;
-  border-bottom-color: #f4f0e6;
-  box-shadow: none;
-  border-radius: 0;
-  overflow: unset;
-}
+
 
 /* -------------------------------------------------------------------------- */
 /* 1. Screen Architecture                                                    */
@@ -1035,8 +1028,8 @@ html {
   left: 0;
   right: 0;
   bottom: 0;
-  background: #f4f0e6;
-  /* Soft warm beige classroom wall */
+  background: rgba(0, 0, 0, 0.65);
+  /* Darkened soft backdrop to prevent eye strain */
   display: flex;
   justify-content: center;
   align-items: center;

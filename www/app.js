@@ -293,7 +293,6 @@ function saveClearedLevel(sub, lvl) {
 
 // Calculates best grade based on cleared test levels
 function getBestGrade(sub) {
-  if (sub === 'korean') return 8; // Temporary mock for testing
   if (!clearedLevels[sub] || STAGE_DATA.length === 0) return 9;
 
   // Find all test stages, sorted by grade ascending (Grade 1 first, Grade 9 last)
@@ -455,23 +454,6 @@ function loadClearedLevels() {
     }
   });
 
-  // Temporary test mock: Clear the 9 normal stages of Grade 8 for Korean with mock records
-  const g8NormalLevels = STAGE_DATA.filter(s => s.grade === 8 && !s.test && s.type !== 'mock_exam');
-  clearedLevels['korean'] = g8NormalLevels.map(s => s.level);
-
-  // Populate mock best times (durations) in localStorage so they show up on the post-it stickers
-  const mockTimes = [3.423, 4.102, 3.890, 4.512, 3.789, 4.234, 3.990, 4.150, 3.654];
-  let updatedRecord = false;
-  g8NormalLevels.forEach((s, idx) => {
-    const lvl = s.level;
-    if (personalBests['korean'][lvl] === undefined) {
-      personalBests['korean'][lvl] = mockTimes[idx % mockTimes.length];
-      updatedRecord = true;
-    }
-  });
-  if (updatedRecord) {
-    localStorage.setItem('csat_record_korean', JSON.stringify(personalBests['korean']));
-  }
 }
 
 // --------------------------------------------------------------------------
@@ -648,6 +630,8 @@ function showModal(modalName) {
 }
 
 function closeAllModals(popped = false) {
+  const activeModal = getActiveModal();
+
   Object.keys(modals).forEach(key => {
     modals[key].classList.remove('active');
   });
@@ -658,7 +642,7 @@ function closeAllModals(popped = false) {
 
   // Go back in history if we closed it programmatically
   const currentState = history.state || {};
-  if (!popped && currentState.modal) {
+  if (!popped && activeModal && currentState.modal && !isModalProgrammaticClose) {
     isModalProgrammaticClose = true;
     history.back();
   }
