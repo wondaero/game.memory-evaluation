@@ -981,8 +981,21 @@ function loadAndStartStage(stageIndex) {
 // 5. Button Click bindings & Init
 // --------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', async () => {
-  // 1. Fetch configurations & local records first
-  await loadStages();
+  // 1. Fetch configurations & preload custom fonts concurrently first
+  // This guarantees fonts are fully ready before any DOM elements (like post-its) are painted.
+  try {
+    await Promise.all([
+      loadStages(),
+      document.fonts.load('12px "Nanum Pen Script"'),
+      document.fonts.load('12px "Gaegu"'),
+      document.fonts.load('12px "Outfit"'),
+      document.fonts.load('12px "Share Tech Mono"')
+    ]);
+    await document.fonts.ready;
+  } catch (e) {
+    console.warn('Initialization or font preloading failed:', e);
+  }
+
   loadClearedLevels();
 
   // Initialize history state to home
@@ -1322,25 +1335,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }, { passive: false });
 
-  // 6. Hide loading overlay after both DOM/data is ready AND fonts are fully loaded
+  // 6. Hide loading overlay after browser layout and paint are fully resolved
   const loadingOverlay = document.getElementById('loadingOverlay');
   if (loadingOverlay) {
-    try {
-      // Force the browser to immediately preload our custom fonts to prevent lazy-load "ttadak" jumps
-      await Promise.all([
-        document.fonts.load('12px "Nanum Pen Script"'),
-        document.fonts.load('12px "Gaegu"'),
-        document.fonts.load('12px "Outfit"'),
-        document.fonts.load('12px "Share Tech Mono"')
-      ]);
-      // Double check that all document fonts are completely ready
-      await document.fonts.ready;
-    } catch (e) {
-      console.warn('Font preloading failed:', e);
-    }
-    loadingOverlay.classList.add('fade-out');
+    // Wait a tiny frame (100ms) to ensure browser has completed layout and paint of the initial screen
     setTimeout(() => {
-      loadingOverlay.style.display = 'none';
-    }, 450);
+      loadingOverlay.classList.add('fade-out');
+      setTimeout(() => {
+        loadingOverlay.style.display = 'none';
+      }, 450);
+    }, 100);
   }
 });

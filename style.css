@@ -723,10 +723,9 @@ html {
 .btn-pause {
   width: 32px;
   height: 32px;
-  border-radius: 50%;
-  border: 1.5px dashed rgba(255, 255, 255, 0.35);
   /* Dashed chalk circle */
   background: rgba(255, 255, 255, 0.02);
+  border: 0;
   color: var(--chk-white);
   cursor: pointer;
   display: flex;
@@ -740,16 +739,6 @@ html {
 }
 
 /* Custom chalk pause bars */
-.btn-pause:before,
-.btn-pause:after {
-  content: '';
-  width: 3px;
-  height: 12px;
-  background: var(--chk-white);
-  border-radius: 1px;
-  display: inline-block;
-  margin: 0 2px;
-}
 
 .btn-pause:active {
   transform: scale(0.9);
@@ -912,7 +901,6 @@ html {
   height: 10px;
   /* Slightly taller */
   background: rgba(255, 255, 255, 0.02);
-  border: 1.5px dashed rgba(255, 255, 255, 0.2);
   /* Dashed chalk track border */
   border-radius: 4px;
   /* Squarish chalkboard block look */
