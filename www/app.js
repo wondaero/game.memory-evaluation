@@ -968,10 +968,10 @@ function loadAndStartStage(stageIndex) {
   hud.timerText.textContent = `${config.showTime.toFixed(3)}s`;
   if (hud.timerBar.tagName === 'path') {
     hud.timerBar.style.strokeDashoffset = '0';
-    hud.timerBar.className = 'timer-fill-line';
+    hud.timerBar.setAttribute('class', 'timer-fill-line');
   } else {
     hud.timerBar.style.transform = 'scaleX(1)';
-    hud.timerBar.className = 'timer-fill';
+    hud.timerBar.setAttribute('class', 'timer-fill');
   }
 
   updateHudLives();
@@ -1039,11 +1039,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const baseClass = isSvg ? 'timer-fill-line' : 'timer-fill';
       if (percentage > 50) {
-        hud.timerBar.className = baseClass;
+        hud.timerBar.setAttribute('class', baseClass);
       } else if (percentage > 25) {
-        hud.timerBar.className = `${baseClass} warning`;
+        hud.timerBar.setAttribute('class', `${baseClass} warning`);
       } else {
-        hud.timerBar.className = `${baseClass} critical`;
+        hud.timerBar.setAttribute('class', `${baseClass} critical`);
       }
     },
 
