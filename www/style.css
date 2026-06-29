@@ -40,6 +40,26 @@
   font-display: swap;
 }
 
+/* Strengthen font-weight and readability of chalk-drawn text */
+h1, h2, h3, h4, h5, h6, 
+.game-title, 
+.chalk-duty, 
+.btn, 
+.btn-style1, 
+.btn-level,
+.btn-level span,
+.grade-tag, 
+.cleared-postit span,
+.countdown-overlay span, 
+.modal-title, 
+.modal-content,
+.toast-message, 
+.toast-promotion, 
+.all-clear-badge, 
+.supervisor-master {
+  font-weight: 800 !important;
+}
+
 :root {
   /* 9등급 ~ 1등급 단색 고대비 배열 (Chalkboard style: custom grouped colors) */
   /* 789 흰색 */
@@ -386,9 +406,9 @@ html {
 }
 
 .grade-section {
-  margin-bottom: 24px;
-  padding-bottom: 24px;
-  border-bottom: 1px dashed #ffffff33;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.15);
   max-width: 260px;
   margin-left: auto;
   margin-right: auto;
@@ -397,15 +417,44 @@ html {
 
 .grade-section-title {
   font-size: 0.85rem;
-  font-weight: 700;
   color: var(--text-muted);
   margin-bottom: 12px;
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  transition: background 0.2s ease;
+}
+
+.grade-section-title:active {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .grade-section-title .grade-tag {
   font-size: 1.5rem;
+}
+
+/* Chalk style dropdown expand/collapse arrow indicator */
+.grade-section-title::after {
+  content: '▼';
+  font-family: var(--font-chalk);
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+}
+
+.grade-section.collapsed .grade-section-title::after {
+  transform: rotate(-90deg); /* point right when collapsed */
+}
+
+/* Hide grid when collapsed */
+.grade-section.collapsed .stage-btn-grid {
+  display: none !important;
 }
 
 

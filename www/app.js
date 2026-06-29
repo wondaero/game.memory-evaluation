@@ -702,16 +702,32 @@ function buildStageSelector() {
   const container = document.getElementById('stagesContainer');
   container.innerHTML = '';
 
+  // Calculate the highest unlocked grade to expand it by default
+  let activeGrade = 9;
+  for (let g = 1; g <= 9; g++) {
+    const firstLvl = STAGE_DATA.find(s => s.grade === g && !s.test && s.type !== 'mock_exam');
+    if (firstLvl && isLevelUnlocked(currentSubject, firstLvl.level)) {
+      activeGrade = g;
+      break;
+    }
+  }
+
   // 1. Render Mock Exam (모의고사) Group at the very top
   const mockLevels = STAGE_DATA.filter(s => s.type === 'mock_exam');
   if (mockLevels.length > 0) {
     const mockSection = document.createElement('div');
-    mockSection.className = 'grade-section';
+    mockSection.className = 'grade-section collapsed'; // Collapsed by default
 
     const mockTitle = document.createElement('div');
     mockTitle.className = 'grade-section-title';
     mockTitle.innerHTML = `<span class="grade-tag">모의고사</span>`;
     mockSection.appendChild(mockTitle);
+
+    // Toggle accordion on header tap
+    mockTitle.addEventListener('click', () => {
+      audio.playClick();
+      mockSection.classList.toggle('collapsed');
+    });
 
     const mockGrid = document.createElement('div');
     mockGrid.className = 'stage-btn-grid mock-grid';
@@ -759,12 +775,20 @@ function buildStageSelector() {
   // 2. Render CSAT Grade Blocks (9등급 ~ 1등급)
   for (let grade = 9; grade >= 1; grade--) {
     const section = document.createElement('div');
-    section.className = 'grade-section';
+    // Expand only the active grade section
+    const isCollapsed = (grade !== activeGrade);
+    section.className = isCollapsed ? 'grade-section collapsed' : 'grade-section';
 
     const title = document.createElement('div');
     title.className = 'grade-section-title';
     title.innerHTML = `<span class="grade-tag grade-${grade}">${grade}등급</span>`;
     section.appendChild(title);
+
+    // Toggle accordion on header tap
+    title.addEventListener('click', () => {
+      audio.playClick();
+      section.classList.toggle('collapsed');
+    });
 
     const grid = document.createElement('div');
     grid.className = 'stage-btn-grid';
