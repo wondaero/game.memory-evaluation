@@ -1523,6 +1523,9 @@ input:checked+.slider:before {
   background-color: var(--chk-white);
 }
 
+.subject-badge.grade-0 {
+  color: var(--chk-yellow);
+}
 .subject-badge.grade-0::after {
   background-color: var(--chk-yellow);
 }
