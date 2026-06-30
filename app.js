@@ -1024,7 +1024,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (forceAdminMode) {
     const subjects = ['korean', 'math', 'english', 'second'];
     subjects.forEach(sub => {
-      const allLevels = Array.from({ length: 99 }, (_, i) => i + 1);
+      // Clear Math up to level 89 (Grade 1 normal stages cleared, Grade 1 test locked)
+      // All other subjects are cleared to level 99 (Supervisor)
+      const maxLvl = sub === 'math' ? 89 : 99;
+      const allLevels = Array.from({ length: maxLvl }, (_, i) => i + 1);
       localStorage.setItem(`csat_cleared_${sub}`, JSON.stringify(allLevels));
       
       const records = {};
