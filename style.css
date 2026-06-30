@@ -2039,7 +2039,6 @@ input:checked+.slider:before {
 }
 
 /* Badge overrides for Grade 0 to show borders with infinite floating/bouncing glow */
-.subject-badge.grade-0,
 .game-grade-badge.grade-0,
 .result-val.grade-0 {
   padding: 2px 10px;
