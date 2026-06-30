@@ -514,7 +514,7 @@ html {
 }
 
 .lvl-num-small {
-  font-size: 0.75rem;
+  font-size: 1rem;
   opacity: 0.6;
   font-weight: 700;
   position: absolute;
@@ -1141,7 +1141,7 @@ html {
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.04);
   border-radius: 12px;
-  padding: 16px;
+  padding: 8px;
   margin-bottom: 24px;
   display: flex;
   flex-direction: column;
@@ -1459,14 +1459,19 @@ input:checked+.slider:before {
   box-shadow: none;
 }
 
-.subject-badge:after {
-  content: url(icon-check.svg);
+.subject-badge::after {
+  content: '';
   display: inline-block;
-  vertical-align: top;
   position: absolute;
   bottom: -30px;
   left: -18px;
+  width: 61px;
+  height: 41px;
+  background-color: var(--chk-white);
+  -webkit-mask: url(icon-check.svg) no-repeat center/contain;
+  mask: url(icon-check.svg) no-repeat center/contain;
   transform: rotate(40deg) scale(0.8);
+  transition: background-color 0.25s ease;
 }
 
 /* Specific home page badge text/border colors */
@@ -1475,11 +1480,21 @@ input:checked+.slider:before {
 .subject-badge.grade-3 {
   color: #ff8a8a;
 }
+.subject-badge.grade-1::after,
+.subject-badge.grade-2::after,
+.subject-badge.grade-3::after {
+  background-color: #ff8a8a;
+}
 
 .subject-badge.grade-4,
 .subject-badge.grade-5,
 .subject-badge.grade-6 {
   color: #80deea;
+}
+.subject-badge.grade-4::after,
+.subject-badge.grade-5::after,
+.subject-badge.grade-6::after {
+  background-color: #80deea;
 }
 
 .subject-badge.grade-7,
@@ -1487,9 +1502,14 @@ input:checked+.slider:before {
 .subject-badge.grade-9 {
   color: var(--chk-white);
 }
+.subject-badge.grade-7::after,
+.subject-badge.grade-8::after,
+.subject-badge.grade-9::after {
+  background-color: var(--chk-white);
+}
 
-.subject-badge.grade-0 {
-  /* Only text colors from children are utilized */
+.subject-badge.grade-0::after {
+  background-color: var(--chk-yellow);
 }
 
 /* Supervisor Syllable Colors */
