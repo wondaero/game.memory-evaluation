@@ -1024,7 +1024,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (forceAdminMode) {
     const subjects = ['korean', 'math', 'english', 'second'];
     subjects.forEach(sub => {
-      const allLevels = Array.from({ length: 90 }, (_, i) => i + 1);
+      const allLevels = Array.from({ length: 99 }, (_, i) => i + 1);
       localStorage.setItem(`csat_cleared_${sub}`, JSON.stringify(allLevels));
       
       const records = {};
