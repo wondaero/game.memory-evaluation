@@ -373,6 +373,20 @@ html {
   background: rgba(255, 255, 255, 0.18);
 }
 
+.btn-accent {
+  color: var(--chk-yellow);
+  border: 0;
+  background: 0;
+}
+
+.btn-accent::after {
+  background: url(style-rect-yellow.svg) no-repeat center/100% 100%;
+}
+
+.btn-accent:active {
+  background: rgba(255, 245, 157, 0.18);
+}
+
 .btn-glow::after {
   display: none;
 }

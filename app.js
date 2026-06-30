@@ -1363,6 +1363,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     closeAllModals();
   });
 
+  document.getElementById('btnResetData').addEventListener('click', () => {
+    audio.playClick();
+    if (confirm('모든 등급 및 기록을 초기화하시겠습니까?')) {
+      const subs = ['korean', 'math', 'english', 'second'];
+      subs.forEach(sub => {
+        localStorage.removeItem(`csat_cleared_${sub}`);
+        localStorage.removeItem(`csat_record_${sub}`);
+      });
+      clearedLevels = { korean: [], math: [], english: [], second: [] };
+      personalBests = { korean: {}, math: {}, english: {}, second: {} };
+      closeAllModals();
+      updateHomeBestText();
+      showToast('모든 학습 기록이 초기화되었습니다.');
+    }
+  });
+
   document.getElementById('btnSettings').addEventListener('click', () => {
     audio.playClick();
     showModal('settings');
