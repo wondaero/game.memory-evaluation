@@ -973,7 +973,7 @@ function loadAndStartStage(stageIndex) {
   // Update HUD information
   const config = STAGE_DATA[stageIndex];
   hud.grade.textContent = config.type === 'mock_exam' ? '모의고사' : `${config.grade}등급`;
-  hud.grade.className = config.type === 'mock_exam' ? 'game-grade-badge grade-0' : `game-grade-badge grade-${config.grade}`;
+  hud.grade.className = config.type === 'mock_exam' ? 'game-grade-badge' : `game-grade-badge grade-${config.grade}`;
   hud.targetNumber.textContent = engine.currentTargetValue;
 
   // Update level description
