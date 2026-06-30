@@ -2134,20 +2134,3 @@ input:checked+.slider:before {
 .screen-home .subject-badge.grade-0::after {
   background-color: var(--chk-yellow);
 }
-
-/* Current location tag next to active grade accordion header */
-.current-location-tag {
-  background: var(--chk-yellow);
-  color: #1a1a1a;
-  font-family: var(--font-chalk);
-  font-size: 0.85rem;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 4px;
-  margin-left: 12px;
-  display: inline-block;
-  vertical-align: middle;
-  transform: rotate(-3deg);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-  letter-spacing: 0.02em;
-}

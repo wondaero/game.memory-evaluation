@@ -792,9 +792,7 @@ function buildStageSelector() {
 
     const title = document.createElement('div');
     title.className = 'grade-section-title';
-    const isCurrent = (grade === activeGrade && getBestGrade(currentSubject) !== 0);
-    const currentBadge = isCurrent ? '<span class="current-location-tag">진행 중</span>' : '';
-    title.innerHTML = `<span class="grade-tag grade-${grade}">${grade}등급</span>${currentBadge}`;
+    title.innerHTML = `<span class="grade-tag grade-${grade}">${grade}등급</span>`;
     section.appendChild(title);
 
     // Toggle accordion on header tap
