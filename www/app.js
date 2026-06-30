@@ -1019,6 +1019,22 @@ function loadAndStartStage(stageIndex) {
 // 5. Button Click bindings & Init
 // --------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', async () => {
+  // Temporary Administrator / All Clear state initializer for testing
+  const forceAdminMode = true;
+  if (forceAdminMode) {
+    const subjects = ['korean', 'math', 'english', 'second'];
+    subjects.forEach(sub => {
+      const allLevels = Array.from({ length: 90 }, (_, i) => i + 1);
+      localStorage.setItem(`csat_cleared_${sub}`, JSON.stringify(allLevels));
+      
+      const records = {};
+      allLevels.forEach(lvl => {
+        records[lvl] = parseFloat((2.5 + Math.random() * 4).toFixed(3));
+      });
+      localStorage.setItem(`csat_record_${sub}`, JSON.stringify(records));
+    });
+  }
+
   // 1. Fetch configurations & preload custom fonts concurrently first
   // This guarantees fonts are fully ready before any DOM elements (like post-its) are painted.
   try {
