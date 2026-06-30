@@ -1020,7 +1020,7 @@ function loadAndStartStage(stageIndex) {
 // --------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', async () => {
   // Temporary Administrator / All Clear state initializer for testing
-  const forceAdminMode = true;
+  const forceAdminMode = false;
   if (forceAdminMode) {
     const subjects = ['korean', 'math', 'english', 'second'];
     subjects.forEach(sub => {
