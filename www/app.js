@@ -1024,9 +1024,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (forceAdminMode) {
     const subjects = ['korean', 'math', 'english', 'second'];
     subjects.forEach(sub => {
-      // Clear Math up to level 89 (Grade 1 normal stages cleared, Grade 1 test locked)
-      // All other subjects are cleared to level 99 (Supervisor)
-      const maxLvl = sub === 'math' ? 89 : 99;
+      let maxLvl = 99; // Default: Supervisor (Korean)
+      if (sub === 'math') {
+        maxLvl = 89; // 1등급 (Grade 2 test (80) cleared, Grade 1 test (90) locked)
+      } else if (sub === 'english') {
+        maxLvl = 59; // 4등급 (Grade 5 test (59) cleared, Grade 4 test (69) locked)
+      } else if (sub === 'second') {
+        maxLvl = 19; // 8등급 (Grade 9 test (19) cleared, Grade 8 test (29) locked)
+      }
+      
       const allLevels = Array.from({ length: maxLvl }, (_, i) => i + 1);
       localStorage.setItem(`csat_cleared_${sub}`, JSON.stringify(allLevels));
       
