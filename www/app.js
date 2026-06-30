@@ -1159,8 +1159,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       // Populate Success Modal Data
       document.getElementById('successClearTime').textContent = `${clearTimeSec.toFixed(3)}s`;
-      const bestTime = personalBests[currentSubject][lvl];
-      document.getElementById('successBestTime').textContent = `${bestTime.toFixed(3)}s`;
 
       const descEl = document.getElementById('successDesc');
       if (descEl) {
@@ -1208,18 +1206,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       audio.stopBgm();
       audio.playGameOver();
       triggerVibration([200, 100, 200, 100, 400]);
-
-      const finalStageNum = STAGE_DATA[currentStageIndex].stageNum;
-      const finalGrade = STAGE_DATA[currentStageIndex].grade;
-
-      const innerStageNum = ((finalStageNum - 1) % 10) + 1;
-      const stageText = innerStageNum === 10 ? '최종' : String(innerStageNum);
-
-      const endGradeEl = document.getElementById('endGrade');
-      endGradeEl.textContent = `${finalGrade}등급`;
-      endGradeEl.className = `result-val highlight grade-${finalGrade}`;
-      document.getElementById('endLevel').textContent = stageText;
-
       showModal('gameover');
     },
 
