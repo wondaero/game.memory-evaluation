@@ -351,7 +351,7 @@ html {
   position: relative;
 }
 
-.btn-style1:after {
+.btn-style1::after {
   content: '';
   position: absolute;
   top: 0;
@@ -360,7 +360,9 @@ html {
   bottom: 0;
   display: inline-block;
   vertical-align: top;
-  background: url(style-rect-white.svg) no-repeat center/100% 100%;
+  background-color: var(--chk-white);
+  -webkit-mask: url(style-rect.svg) no-repeat center/100% 100%;
+  mask: url(style-rect.svg) no-repeat center/100% 100%;
 }
 
 .btn-primary {
@@ -380,7 +382,7 @@ html {
 }
 
 .btn-accent::after {
-  background: url(style-rect-yellow.svg) no-repeat center/100% 100%;
+  background-color: var(--chk-yellow);
 }
 
 .btn-accent:active {
@@ -652,8 +654,8 @@ html {
   left: 0;
 }
 
-.btn-test-action.unlocked:after {
-  background: url(style-rect-yellow.svg) no-repeat center/100% 100%;
+.btn-test-action.unlocked::after {
+  background-color: var(--chk-yellow);
 }
 
 .btn-test-action.locked {
@@ -749,8 +751,8 @@ html {
   white-space: pre-wrap;
 }
 
-.game-description:after {
-  background: url(style-rect-blue.svg) no-repeat center/100% 100%;
+.game-description::after {
+  background-color: var(--chk-blue);
 }
 
 /* OMR Red Pen Mark Indicator for lives */
@@ -886,8 +888,8 @@ html {
   color: var(--chk-yellow);
 }
 
-.game-tile.clicked:after {
-  background: url(style-rect-yellow.svg) no-repeat center/100% 100%;
+.game-tile.clicked::after {
+  background-color: var(--chk-yellow);
 }
 
 .game-tile.covered {
@@ -1235,13 +1237,24 @@ html {
   font-size: 1.1rem;
   text-align: center;
   min-width: 50px;
-
-  /* Default state (OFF): white chalk, hand-drawn outline box */
+  position: relative;
   color: var(--chk-white);
-  border: 1.5px solid transparent;
-  background: url(style-rect-white.svg) no-repeat center/100% 100%;
-  transition: all 0.25s ease;
   box-sizing: border-box;
+  transition: color 0.25s ease;
+}
+
+.slider::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--chk-white);
+  -webkit-mask: url(style-rect.svg) no-repeat center/100% 100%;
+  mask: url(style-rect.svg) no-repeat center/100% 100%;
+  transition: background-color 0.25s ease;
+  z-index: -1;
 }
 
 /* Default state (OFF) content text */
@@ -1252,8 +1265,10 @@ html {
 /* Checked state (ON): yellow chalk, hand-drawn outline box */
 input:checked+.slider {
   color: var(--chk-yellow);
-  border: 1.5px solid transparent;
-  background: url(style-rect-yellow.svg) no-repeat center/100% 100%;
+}
+
+input:checked+.slider::after {
+  background-color: var(--chk-yellow);
 }
 
 /* Checked state (ON) content text */
