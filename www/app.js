@@ -972,9 +972,8 @@ function loadAndStartStage(stageIndex) {
 
   // Update HUD information
   const config = STAGE_DATA[stageIndex];
-  const innerStageNum = ((config.stageNum - 1) % 10) + 1;
-  hud.grade.textContent = `${config.grade}등급`;
-  hud.grade.className = `game-grade-badge grade-${config.grade}`;
+  hud.grade.textContent = config.type === 'mock_exam' ? '모의고사' : `${config.grade}등급`;
+  hud.grade.className = config.type === 'mock_exam' ? 'game-grade-badge grade-0' : `game-grade-badge grade-${config.grade}`;
   hud.targetNumber.textContent = engine.currentTargetValue;
 
   // Update level description
@@ -996,7 +995,8 @@ function loadAndStartStage(stageIndex) {
         descText = '제시된 알파벳을 사전 순서대로 터치하세요.\n예시) abc...ABC...';
       }
     }
-    descEl.textContent = `${config.level}. ${descText}`;
+    const displayLvl = config.test ? '시험' : config.stageNum;
+    descEl.textContent = `${displayLvl}. ${descText}`;
   }
 
 
