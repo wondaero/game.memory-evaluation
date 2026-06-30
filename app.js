@@ -792,7 +792,9 @@ function buildStageSelector() {
 
     const title = document.createElement('div');
     title.className = 'grade-section-title';
-    title.innerHTML = `<span class="grade-tag grade-${grade}">${grade}등급</span>`;
+    const isCurrent = (grade === activeGrade && getBestGrade(currentSubject) !== 0);
+    const currentBadge = isCurrent ? '<span class="current-location-tag">진행 중</span>' : '';
+    title.innerHTML = `<span class="grade-tag grade-${grade}">${grade}등급</span>${currentBadge}`;
     section.appendChild(title);
 
     // Toggle accordion on header tap
@@ -1019,30 +1021,7 @@ function loadAndStartStage(stageIndex) {
 // 5. Button Click bindings & Init
 // --------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', async () => {
-  // Temporary Administrator / All Clear state initializer for testing
-  const forceAdminMode = false;
-  if (forceAdminMode) {
-    const subjects = ['korean', 'math', 'english', 'second'];
-    subjects.forEach(sub => {
-      let maxLvl = 99; // Default: Supervisor (Korean)
-      if (sub === 'math') {
-        maxLvl = 89; // 1등급 (Grade 2 test (80) cleared, Grade 1 test (90) locked)
-      } else if (sub === 'english') {
-        maxLvl = 59; // 4등급 (Grade 5 test (59) cleared, Grade 4 test (69) locked)
-      } else if (sub === 'second') {
-        maxLvl = 19; // 8등급 (Grade 9 test (19) cleared, Grade 8 test (29) locked)
-      }
-      
-      const allLevels = Array.from({ length: maxLvl }, (_, i) => i + 1);
-      localStorage.setItem(`csat_cleared_${sub}`, JSON.stringify(allLevels));
-      
-      const records = {};
-      allLevels.forEach(lvl => {
-        records[lvl] = parseFloat((2.5 + Math.random() * 4).toFixed(3));
-      });
-      localStorage.setItem(`csat_record_${sub}`, JSON.stringify(records));
-    });
-  }
+
 
   // 1. Fetch configurations & preload custom fonts concurrently first
   // This guarantees fonts are fully ready before any DOM elements (like post-its) are painted.
@@ -1374,21 +1353,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     closeAllModals();
   });
 
-  document.getElementById('btnResetData').addEventListener('click', () => {
-    audio.playClick();
-    if (confirm('모든 등급 및 기록을 초기화하시겠습니까?')) {
-      const subs = ['korean', 'math', 'english', 'second'];
-      subs.forEach(sub => {
-        localStorage.removeItem(`csat_cleared_${sub}`);
-        localStorage.removeItem(`csat_record_${sub}`);
-      });
-      clearedLevels = { korean: [], math: [], english: [], second: [] };
-      personalBests = { korean: {}, math: {}, english: {}, second: {} };
-      closeAllModals();
-      updateHomeBestText();
-      showToast('모든 학습 기록이 초기화되었습니다.');
-    }
-  });
+
 
   document.getElementById('btnSettings').addEventListener('click', () => {
     audio.playClick();
