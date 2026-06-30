@@ -1478,8 +1478,8 @@ input:checked+.slider:before {
   content: '';
   display: inline-block;
   position: absolute;
-  bottom: -30px;
-  left: -18px;
+  bottom: -22px;
+  left: -14px;
   width: 61px;
   height: 41px;
   background-color: var(--chk-white);
@@ -1495,6 +1495,7 @@ input:checked+.slider:before {
 .subject-badge.grade-3 {
   color: #ff8a8a;
 }
+
 .subject-badge.grade-1::after,
 .subject-badge.grade-2::after,
 .subject-badge.grade-3::after {
@@ -1506,6 +1507,7 @@ input:checked+.slider:before {
 .subject-badge.grade-6 {
   color: #80deea;
 }
+
 .subject-badge.grade-4::after,
 .subject-badge.grade-5::after,
 .subject-badge.grade-6::after {
@@ -1517,6 +1519,7 @@ input:checked+.slider:before {
 .subject-badge.grade-9 {
   color: var(--chk-white);
 }
+
 .subject-badge.grade-7::after,
 .subject-badge.grade-8::after,
 .subject-badge.grade-9::after {
@@ -1526,6 +1529,7 @@ input:checked+.slider:before {
 .subject-badge.grade-0 {
   color: var(--chk-yellow);
 }
+
 .subject-badge.grade-0::after {
   background-color: var(--chk-yellow);
 }
@@ -2029,11 +2033,6 @@ input:checked+.slider:before {
    ========================================================================== */
 .grade-0,
 .supervisor-master {
-  background: linear-gradient(135deg, #ff3b30, #ff9500, #ffcc00, #34c759, #007aff, #af52de, #ff2d55);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: rainbowFlow 8s ease infinite;
   font-weight: 900;
   text-shadow: none;
 }
@@ -2043,9 +2042,6 @@ input:checked+.slider:before {
 .result-val.grade-0 {
   padding: 2px 10px;
   display: inline-flex;
-  border-radius: 9999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.3);
-  animation: supervisorBounce .8s linear infinite alternate;
   /* Floating bounce */
 }
 
@@ -2096,4 +2092,45 @@ input:checked+.slider:before {
   right: 0;
   transform: translate(100%, -100%) rotate(-25deg);
   pointer-events: none;
+}
+
+/* Home Screen Badge text and checkmark color overrides to prevent overrides from game screens */
+.screen-home .subject-badge.grade-1,
+.screen-home .subject-badge.grade-2,
+.screen-home .subject-badge.grade-3 {
+  color: #ff8a8a;
+}
+.screen-home .subject-badge.grade-1::after,
+.screen-home .subject-badge.grade-2::after,
+.screen-home .subject-badge.grade-3::after {
+  background-color: #ff8a8a;
+}
+
+.screen-home .subject-badge.grade-4,
+.screen-home .subject-badge.grade-5,
+.screen-home .subject-badge.grade-6 {
+  color: #80deea;
+}
+.screen-home .subject-badge.grade-4::after,
+.screen-home .subject-badge.grade-5::after,
+.screen-home .subject-badge.grade-6::after {
+  background-color: #80deea;
+}
+
+.screen-home .subject-badge.grade-7,
+.screen-home .subject-badge.grade-8,
+.screen-home .subject-badge.grade-9 {
+  color: var(--chk-white);
+}
+.screen-home .subject-badge.grade-7::after,
+.screen-home .subject-badge.grade-8::after,
+.screen-home .subject-badge.grade-9::after {
+  background-color: var(--chk-white);
+}
+
+.screen-home .subject-badge.grade-0 {
+  color: var(--chk-yellow);
+}
+.screen-home .subject-badge.grade-0::after {
+  background-color: var(--chk-yellow);
 }
