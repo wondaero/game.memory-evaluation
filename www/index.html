@@ -90,6 +90,12 @@
         <div class="header-right">
           <!-- Digital OMR ink markers represent lives -->
           <div class="lives-container" id="hudLives" style="display: none;"></div>
+          <button id="btnGameSettings" class="btn-pause btn-style1">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: block;">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
           <button id="btnGamePause" class="btn-pause btn-style1"><img src="./icon-pause.svg" /></button>
         </div>
       </header>
@@ -124,9 +130,9 @@
           <div class="timer-track">
             <svg viewBox="0 0 136 18" width="100%" height="100%" preserveAspectRatio="none">
               <!-- Background track line (dimmed white chalk) -->
-              <path class="timer-track-line" d="M8 9H128" filter="url(#filter0_g_117_256)"></path>
+              <path class="timer-track-line" d="M8 9H128"></path>
               <!-- Foreground fill line (glowing/chalk colored, animated via dashoffset!) -->
-              <path id="timerBar" class="timer-fill-line" d="M8 9H128" filter="url(#filter0_g_117_256)"></path>
+              <path id="timerBar" class="timer-fill-line" d="M8 9H128"></path>
 
               <defs>
                 <filter id="filter0_g_117_256" x="0" y="0" width="136" height="18" filterUnits="userSpaceOnUse"

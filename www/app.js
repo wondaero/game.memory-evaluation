@@ -1429,6 +1429,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     showModal('pause');
   });
 
+  document.getElementById('btnGameSettings').addEventListener('click', () => {
+    audio.playClick();
+    engine.pause();
+    audio.stopBgm();
+    showModal('settings');
+  });
+
   document.getElementById('btnResume').addEventListener('click', () => {
     audio.playClick();
     if (isCountdownPaused) {
@@ -1486,10 +1493,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     navigateTo('home');
   });
 
-  // Settings closure
   document.getElementById('btnSettingsClose').addEventListener('click', () => {
     audio.playClick();
     closeAllModals();
+    if (currentScreen === 'game') {
+      showModal('pause');
+    }
   });
 
 
