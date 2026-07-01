@@ -877,12 +877,12 @@ function buildStageSelector() {
       const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">${bestTime.toFixed(3)}s</span>` : '';
 
       btn.innerHTML = `
-        <span class="lvl-num-small">${idx + 1}</span>
+        <span class="lvl-num-small">No. ${idx + 1}</span>
         <span class="lvl-time-large">${config.showTime}s</span>
         ${bestTimeText}
         ${cleared ? `
           <div class="cleared-postit">
-            <span class="stage-number">${idx + 1}</span>
+            <span class="stage-number">No. ${idx + 1}</span>
             <span class="limit-sec">${config.showTime}s</span>
             ${bestTime !== undefined ? `<span class="duration">${bestTime.toFixed(3)}s</span>` : ''}
           </div>
@@ -950,12 +950,12 @@ function buildStageSelector() {
         const bestTime = personalBests[currentSubject][lvl];
         const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">⚡️ ${bestTime.toFixed(3)}s</span>` : '';
         btn.innerHTML = `
-          <span class="lvl-num-small">${displayStageNum}</span>
+          <span class="lvl-num-small">${displayStageNum}번</span>
           <span class="lvl-time-large">${config.showTime}s</span>
           ${bestTimeText}
           ${cleared ? `
             <div class="cleared-postit">
-              <span class="stage-number">${displayStageNum}</span>
+              <span class="stage-number">${displayStageNum}번</span>
               <span class="limit-sec">${config.showTime}s</span>
               ${bestTime !== undefined ? `<span class="duration">⚡️ ${bestTime.toFixed(3)}s</span>` : ''}
             </div>
@@ -1115,7 +1115,14 @@ function loadAndStartStage(stageIndex) {
         descText = '제시된 알파벳을 사전 순서(대문자 우선)대로 터치하세요.\n예시) A ➔ Z ➔ a ➔ z';
       }
     }
-    const displayLvl = config.test ? '시험' : config.stageNum;
+    let displayLvl = '';
+    if (config.type === 'mock_exam') {
+      displayLvl = `No. ${config.stageNum}`;
+    } else if (config.test) {
+      displayLvl = '시험';
+    } else {
+      displayLvl = `${config.stageNum}번`;
+    }
     descEl.textContent = `${displayLvl}. ${descText}`;
   }
 
