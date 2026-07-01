@@ -695,8 +695,116 @@ function updateHudLives() {
   }
 }
 
+// Emits a high-performance custom canvas confetti explosion from bottom left/right corners
+function triggerConfetti() {
+  const canvas = document.createElement('canvas');
+  canvas.style.position = 'fixed';
+  canvas.style.top = '0';
+  canvas.style.left = '0';
+  canvas.style.width = '100vw';
+  canvas.style.height = '100vh';
+  canvas.style.pointerEvents = 'none';
+  canvas.style.zIndex = '9999';
+  document.body.appendChild(canvas);
+
+  const ctx = canvas.getContext('2d');
+  let width = canvas.width = window.innerWidth;
+  let height = canvas.height = window.innerHeight;
+
+  const handleResize = () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  };
+  window.addEventListener('resize', handleResize);
+
+  const colors = ['#ff8a8a', '#80deea', '#ffd54f', '#a5d6a7', '#ffb74d', '#b39ddb'];
+  const particles = [];
+
+  class Particle {
+    constructor(x, y, angle, speed) {
+      this.x = x;
+      this.y = y;
+      const radians = angle * Math.PI / 180;
+      this.vx = Math.cos(radians) * speed;
+      this.vy = Math.sin(radians) * speed;
+      this.color = colors[Math.floor(Math.random() * colors.length)];
+      this.width = 6 + Math.random() * 8;
+      this.height = 10 + Math.random() * 8;
+      this.rotation = Math.random() * 360;
+      this.rotationSpeed = (Math.random() - 0.5) * 15;
+      this.gravity = 0.25 + Math.random() * 0.2;
+      this.drag = 0.98;
+      this.opacity = 1;
+      this.fadeSpeed = 0.005 + Math.random() * 0.005;
+    }
+
+    update() {
+      this.vx *= this.drag;
+      this.vy *= this.drag;
+      this.vy += this.gravity;
+      this.x += this.vx;
+      this.y += this.vy;
+      this.rotation += this.rotationSpeed;
+      if (this.y > height) {
+        this.opacity -= this.fadeSpeed * 3;
+      } else {
+        this.opacity -= this.fadeSpeed;
+      }
+    }
+
+    draw() {
+      if (this.opacity <= 0) return;
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rotation * Math.PI / 180);
+      ctx.globalAlpha = this.opacity;
+      ctx.fillStyle = this.color;
+      ctx.fillRect(-this.width / 2, -this.height / 2, this.width, this.height);
+      ctx.restore();
+    }
+  }
+
+  // Spawn corner cannons (60 particles from each bottom corner)
+  // Left corner: shoots up-right
+  for (let i = 0; i < 60; i++) {
+    const angle = -65 + Math.random() * 35;
+    const speed = 12 + Math.random() * 14;
+    particles.push(new Particle(0, height, angle, speed));
+  }
+  // Right corner: shoots up-left
+  for (let i = 0; i < 60; i++) {
+    const angle = -150 + Math.random() * 35;
+    const speed = 12 + Math.random() * 14;
+    particles.push(new Particle(width, height, angle, speed));
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, width, height);
+
+    let active = false;
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.update();
+      p.draw();
+      if (p.opacity > 0) {
+        active = true;
+      }
+    }
+
+    if (active) {
+      requestAnimationFrame(tick);
+    } else {
+      window.removeEventListener('resize', handleResize);
+      canvas.remove();
+    }
+  }
+
+  tick();
+}
+
 function showPromotionToast(text) {
   audio.playPromotion();
+  triggerConfetti(); // Fire celebration confetti!
   const banner = document.getElementById('promotionBanner');
   const bannerText = document.getElementById('promotionText');
 
@@ -1219,6 +1327,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         stagesCountEl.textContent = `${STAGE_DATA.length} / ${STAGE_DATA.length}`;
       }
       showModal('allclear');
+      triggerConfetti();
+      setTimeout(triggerConfetti, 700); // Double celebratory cannon blast!
     }
   });
 
