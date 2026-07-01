@@ -340,8 +340,9 @@ function isLevelUnlocked(sub, lvl) {
     }
 
     // If it's a test stage, it unlocks ONLY if all 9 normal stages of this grade are cleared
+    const clearedSet = new Set(clearedLevels[sub]);
     const normalLevels = STAGE_DATA.filter(s => s.grade === levelGrade && !s.test && s.type !== 'mock_exam');
-    return normalLevels.every(s => clearedLevels[sub] && clearedLevels[sub].includes(s.level));
+    return normalLevels.every(s => clearedSet.has(s.level));
   }
 
   return false;
@@ -877,12 +878,12 @@ function buildStageSelector() {
       const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">${bestTime.toFixed(3)}s</span>` : '';
 
       btn.innerHTML = `
-        <span class="lvl-num-small">No. ${idx + 1}</span>
+        <span class="lvl-num-small">${idx + 1}</span>
         <span class="lvl-time-large">${config.showTime}s</span>
         ${bestTimeText}
         ${cleared ? `
           <div class="cleared-postit">
-            <span class="stage-number">No. ${idx + 1}</span>
+            <span class="stage-number">${idx + 1}</span>
             <span class="limit-sec">${config.showTime}s</span>
             ${bestTime !== undefined ? `<span class="duration">${bestTime.toFixed(3)}s</span>` : ''}
           </div>
@@ -902,6 +903,16 @@ function buildStageSelector() {
     mockSection.appendChild(mockGrid);
     container.appendChild(mockSection);
   }
+
+  // Group STAGE_DATA by grade in O(S) time to optimize accordion grid construction (replaces G * S filters with S + G complexity)
+  const stagesByGrade = {};
+  STAGE_DATA.forEach(s => {
+    if (s.type === 'mock_exam') return;
+    if (!stagesByGrade[s.grade]) {
+      stagesByGrade[s.grade] = [];
+    }
+    stagesByGrade[s.grade].push(s);
+  });
 
   // 2. Render CSAT Grade Blocks (9등급 ~ 1등급)
   for (let grade = 9; grade >= 1; grade--) {
@@ -924,8 +935,8 @@ function buildStageSelector() {
     const grid = document.createElement('div');
     grid.className = 'stage-btn-grid';
 
-    // Select levels for this grade, excluding mock exams
-    const gradeLevels = STAGE_DATA.filter(s => s.grade === grade && s.type !== 'mock_exam');
+    // Select levels for this grade, excluding mock exams via O(1) hash lookup
+    const gradeLevels = stagesByGrade[grade] || [];
     if (gradeLevels.length === 0) continue;
 
     // Render 3x3 Grid for normal stages (1-9)
@@ -950,12 +961,12 @@ function buildStageSelector() {
         const bestTime = personalBests[currentSubject][lvl];
         const bestTimeText = bestTime !== undefined ? `<span class="lvl-best-time">⚡️ ${bestTime.toFixed(3)}s</span>` : '';
         btn.innerHTML = `
-          <span class="lvl-num-small">${displayStageNum}번</span>
+          <span class="lvl-num-small">${displayStageNum}</span>
           <span class="lvl-time-large">${config.showTime}s</span>
           ${bestTimeText}
           ${cleared ? `
             <div class="cleared-postit">
-              <span class="stage-number">${displayStageNum}번</span>
+              <span class="stage-number">${displayStageNum}</span>
               <span class="limit-sec">${config.showTime}s</span>
               ${bestTime !== undefined ? `<span class="duration">⚡️ ${bestTime.toFixed(3)}s</span>` : ''}
             </div>
@@ -1115,14 +1126,7 @@ function loadAndStartStage(stageIndex) {
         descText = '제시된 알파벳을 사전 순서(대문자 우선)대로 터치하세요.\n예시) A ➔ Z ➔ a ➔ z';
       }
     }
-    let displayLvl = '';
-    if (config.type === 'mock_exam') {
-      displayLvl = `No. ${config.stageNum}`;
-    } else if (config.test) {
-      displayLvl = '시험';
-    } else {
-      displayLvl = `${config.stageNum}번`;
-    }
+    const displayLvl = config.test ? '시험' : config.stageNum;
     descEl.textContent = `${displayLvl}. ${descText}`;
   }
 
