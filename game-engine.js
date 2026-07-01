@@ -278,6 +278,15 @@ export class GameEngine {
     this.stopTimer();
     if (this.prePauseState === 'input') {
       this.inputPauseTime = performance.now();
+    } else if (this.prePauseState === 'memorize') {
+      // Hide active tile values immediately to prevent cheating via pause screenshotting
+      this.tiles.forEach(tileState => {
+        if (!tileState.clicked) {
+          const tileEl = this.tilePool[tileState.index];
+          tileEl.textContent = '';
+          tileEl.className = 'game-tile btn-style1 active covered';
+        }
+      });
     }
   }
 
@@ -285,6 +294,14 @@ export class GameEngine {
     if (this.state !== 'paused') return;
     this.setState(this.prePauseState);
     if (this.state === 'memorize') {
+      // Reveal the numbers again to resume memorization phase
+      this.tiles.forEach(tileState => {
+        if (!tileState.clicked) {
+          const tileEl = this.tilePool[tileState.index];
+          tileEl.textContent = tileState.value;
+          tileEl.className = 'game-tile btn-style1 active';
+        }
+      });
       this.lastFrameTime = performance.now();
       this.startTimer();
     } else if (this.state === 'input') {
