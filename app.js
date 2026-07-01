@@ -805,15 +805,6 @@ function triggerConfetti() {
 function showPromotionToast(text) {
   audio.playPromotion();
   triggerConfetti(); // Fire celebration confetti!
-  const banner = document.getElementById('promotionBanner');
-  const bannerText = document.getElementById('promotionText');
-
-  bannerText.textContent = text;
-  banner.classList.add('show');
-
-  setTimeout(() => {
-    banner.classList.remove('show');
-  }, 2500);
 }
 
 // Builds the stage selections window dynamically based on the current subject
@@ -1433,6 +1424,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     audio.playClick();
     closeAllModals();
     navigateTo('stages');
+  });
+
+  document.getElementById('btnTestConfetti').addEventListener('click', () => {
+    audio.playClick();
+    triggerConfetti();
   });
 
   document.getElementById('btnSuccessNext').addEventListener('click', () => {
