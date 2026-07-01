@@ -730,7 +730,7 @@ html {
 .header-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .lives-container {

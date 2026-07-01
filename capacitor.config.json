@@ -1,6 +1,5 @@
 {
   "appId": "com.wondaero.game.memory",
   "appName": "기억력 평가 영역",
-  "webDir": "www",
-  "bundledWebRuntime": false
+  "webDir": "www"
 }

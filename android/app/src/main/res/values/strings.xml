@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">기억력 평가 영역</string>
+    <string name="title_activity_main">기억력 평가 영역</string>
+    <string name="package_name">com.wondaero.game.memory</string>
+    <string name="custom_url_scheme">com.wondaero.game.memory</string>
+</resources>
