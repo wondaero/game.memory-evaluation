@@ -802,9 +802,30 @@ function triggerConfetti() {
   tick();
 }
 
+let promotionToastTimeout = null;
+
 function showPromotionToast(text) {
   audio.playPromotion();
   triggerConfetti(); // Fire celebration confetti!
+
+  const banner = document.getElementById('promotionBanner');
+  const bannerText = document.getElementById('promotionText');
+  if (!banner || !bannerText) return;
+
+  // Reset any active toast transition
+  if (promotionToastTimeout) {
+    clearTimeout(promotionToastTimeout);
+    banner.classList.remove('show');
+    void banner.offsetWidth; // Force browser layout reflow to reset transition
+  }
+
+  bannerText.textContent = text;
+  banner.classList.add('show');
+
+  promotionToastTimeout = setTimeout(() => {
+    banner.classList.remove('show');
+    promotionToastTimeout = null;
+  }, 2500);
 }
 
 // Builds the stage selections window dynamically based on the current subject
