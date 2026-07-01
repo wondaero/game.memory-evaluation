@@ -283,6 +283,43 @@ function triggerVibration(pattern) {
   }
 }
 
+// AdMob Coordinator variables
+let adFailureCount = 0;
+
+// Initialize AdMob plugin (soft-fail if not running on native mobile wrapper)
+async function initAdMob() {
+  const AdMob = window.Capacitor?.Plugins?.AdMob;
+  if (!AdMob) return;
+  try {
+    await AdMob.initialize();
+    console.log('AdMob initialized successfully');
+  } catch (e) {
+    console.warn('AdMob initialization failed:', e);
+  }
+}
+
+// Show interstitial full-screen ad on every 3rd failure (Frequency cap for good UX)
+async function triggerInterstitialAd() {
+  const AdMob = window.Capacitor?.Plugins?.AdMob;
+  if (!AdMob) return;
+
+  adFailureCount++;
+  if (adFailureCount % 3 !== 0) return; // Only show every 3rd failure
+
+  try {
+    // Official AdMob Android test Interstitial Ad Unit ID
+    const adId = 'ca-app-pub-3940256099942544/1033173712';
+    await AdMob.prepareInterstitial({
+      adId: adId,
+      isTesting: true
+    });
+    await AdMob.showInterstitial();
+    console.log('AdMob Interstitial displayed');
+  } catch (e) {
+    console.warn('AdMob Interstitial failed:', e);
+  }
+}
+
 // Saves a cleared level to state and localStorage
 function saveClearedLevel(sub, lvl) {
   if (!clearedLevels[sub].includes(lvl)) {
@@ -1168,6 +1205,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   loadClearedLevels();
+  initAdMob(); // Initialize AdMob!
 
   // Initialize history state with exit intercept
   if (!history.state) {
@@ -1340,6 +1378,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       audio.playGameOver();
       triggerVibration([200, 100, 200, 100, 400]);
       showModal('gameover');
+      triggerInterstitialAd(); // Show ad on failure
     },
 
     onAllClear: () => {
