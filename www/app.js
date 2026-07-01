@@ -1112,7 +1112,7 @@ function loadAndStartStage(stageIndex) {
       } else if (currentSubject === 'math') {
         descText = '제시된 숫자를 크기가 작은 순서대로 터치하세요.\n예시) 123...';
       } else if (currentSubject === 'english') {
-        descText = '제시된 알파벳을 사전 순서대로 터치하세요.\n예시) abc...ABC...';
+        descText = '제시된 알파벳을 사전 순서(대문자 우선)대로 터치하세요.\n예시) A ➔ Z ➔ a ➔ z';
       }
     }
     const displayLvl = config.test ? '시험' : config.stageNum;
