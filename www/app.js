@@ -1385,6 +1385,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btnQuitYes').addEventListener('click', () => {
     audio.playClick();
     closeAllModals();
+
+    // If running inside Cordova hybrid wrapper, exit app cleanly
+    if (window.cordova && navigator.app && navigator.app.exitApp) {
+      navigator.app.exitApp();
+      return;
+    }
+
+    // If running inside Capacitor hybrid wrapper, exit app cleanly
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+      window.Capacitor.Plugins.App.exitApp();
+      return;
+    }
+
+    // Web browser close fallback
     window.close();
     setTimeout(() => {
       showModal('quitWarn');

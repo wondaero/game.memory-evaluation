@@ -1126,11 +1126,6 @@ html {
   padding-top: 20px;
 }
 
-.alert-icon {
-  font-size: 2.5rem;
-  margin-bottom: 16px;
-}
-
 .alert-text-wrong {
   color: var(--color-error);
 }
@@ -2100,6 +2095,7 @@ input:checked+.slider:before {
 .screen-home .subject-badge.grade-3 {
   color: #ff8a8a;
 }
+
 .screen-home .subject-badge.grade-1::after,
 .screen-home .subject-badge.grade-2::after,
 .screen-home .subject-badge.grade-3::after {
@@ -2111,6 +2107,7 @@ input:checked+.slider:before {
 .screen-home .subject-badge.grade-6 {
   color: #80deea;
 }
+
 .screen-home .subject-badge.grade-4::after,
 .screen-home .subject-badge.grade-5::after,
 .screen-home .subject-badge.grade-6::after {
@@ -2122,6 +2119,7 @@ input:checked+.slider:before {
 .screen-home .subject-badge.grade-9 {
   color: var(--chk-white);
 }
+
 .screen-home .subject-badge.grade-7::after,
 .screen-home .subject-badge.grade-8::after,
 .screen-home .subject-badge.grade-9::after {
@@ -2131,6 +2129,7 @@ input:checked+.slider:before {
 .screen-home .subject-badge.grade-0 {
   color: var(--chk-yellow);
 }
+
 .screen-home .subject-badge.grade-0::after {
   background-color: var(--chk-yellow);
 }
