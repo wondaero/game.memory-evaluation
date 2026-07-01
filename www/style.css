@@ -572,7 +572,10 @@ html {
   box-sizing: border-box;
 }
 
-
+/* organic rotation for cleared level buttons */
+.btn-level.cleared:nth-child(odd) .cleared-postit {
+  transform: rotate(3deg);
+}
 
 /* Style handwritten text elements inside the post-it */
 .cleared-postit .stage-number {
@@ -670,7 +673,7 @@ html {
   bottom: -4px;
   left: 50%;
   right: unset;
-  transform: translateX(-50%);
+  transform: translateX(-50%) rotate(-4deg);
   aspect-ratio: 1;
   background: url(post-it-red.svg) no-repeat center;
   background-size: 100% 100%;
