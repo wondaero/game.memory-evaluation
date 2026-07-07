@@ -4,10 +4,11 @@
   "description": "CSAT Physical Time-Attack Game",
   "main": "index.html",
   "scripts": {
-    "build": "mkdir -p www && cp -R index.html app.js game-engine.js stages.js stages.json style.css fonts/ *.svg www/"
+    "build": "mkdir -p www && cp -R index.html app.js game-engine.js stages.js stages.json style.css *.svg www/ && cp -R fonts www/"
   },
   "dependencies": {
-    "@capacitor-community/admob": "^7.2.0"
+    "@capacitor-community/admob": "^7.2.0",
+    "@capacitor/app": "^5.0.8"
   },
   "devDependencies": {
     "@capacitor/android": "^5.7.0",

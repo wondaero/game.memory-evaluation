@@ -271,6 +271,7 @@ let currentStageIndex = 0;
 let nextStageIndexToLoad = null;
 let engine = null;
 let isGameActive = false;
+let isModalClickBlocked = false; // Block modal clicks briefly to prevent double-tap accidental actions
 
 // Triggers device vibration haptic feedback
 function triggerVibration(pattern) {
@@ -285,39 +286,171 @@ function triggerVibration(pattern) {
 
 // AdMob Coordinator variables
 let adFailureCount = 0;
+let isAdPrepared = false;
+
+// Preload interstitial full-screen ad in the background
+async function preloadInterstitialAd() {
+  const AdMob = window.Capacitor?.Plugins?.AdMob;
+  if (!AdMob) return;
+  try {
+    const adId = 'ca-app-pub-3940256099942544/1033173712'; // Official Test ID
+    await AdMob.prepareInterstitial({
+      adId: adId,
+      isTesting: true
+    });
+    isAdPrepared = true;
+    console.log('AdMob Interstitial preloaded successfully');
+  } catch (e) {
+    isAdPrepared = false;
+    console.warn('AdMob Interstitial preload failed:', e);
+  }
+}
 
 // Initialize AdMob plugin (soft-fail if not running on native mobile wrapper)
 async function initAdMob() {
   const AdMob = window.Capacitor?.Plugins?.AdMob;
   if (!AdMob) return;
   try {
-    await AdMob.initialize();
+    await AdMob.initialize({
+      initializeForTesting: true
+    });
     console.log('AdMob initialized successfully');
+    // Start preloading the first ad in the background immediately
+    preloadInterstitialAd();
   } catch (e) {
     console.warn('AdMob initialization failed:', e);
   }
 }
 
-// Show interstitial full-screen ad on every 3rd failure (Frequency cap for good UX)
-async function triggerInterstitialAd() {
+// Show interstitial full-screen ad
+// Show interstitial full-screen ad (accepts a callback to run after the ad is dismissed or failed)
+async function triggerInterstitialAd(onCompleted) {
   const AdMob = window.Capacitor?.Plugins?.AdMob;
-  if (!AdMob) return;
+  if (!AdMob) {
+    if (onCompleted) onCompleted();
+    return;
+  }
 
   adFailureCount++;
-  if (adFailureCount % 3 !== 0) return; // Only show every 3rd failure
+  // 3회 실패(시도)당 1회 전면 광고 노출 (원래 기획안 복구)
+  if (adFailureCount % 3 !== 0) {
+    if (onCompleted) onCompleted();
+    return;
+  }
+
+  let adDismissedListener = null;
+  let adFailedListener = null;
+
+  const cleanupListeners = () => {
+    if (adDismissedListener) adDismissedListener.remove();
+    if (adFailedListener) adFailedListener.remove();
+  };
+
+  const proceed = () => {
+    cleanupListeners();
+    if (onCompleted) onCompleted();
+  };
 
   try {
-    // Official AdMob Android test Interstitial Ad Unit ID
-    const adId = 'ca-app-pub-3940256099942544/1033173712';
-    await AdMob.prepareInterstitial({
-      adId: adId,
-      isTesting: true
-    });
-    await AdMob.showInterstitial();
-    console.log('AdMob Interstitial displayed');
+    if (!isAdPrepared) {
+      console.log('Ad was not preloaded. Attempting to prepare now...');
+      await preloadInterstitialAd();
+    }
+    
+    if (isAdPrepared) {
+      // Register listeners before showing to guarantee we capture the close/fail events
+      adDismissedListener = await AdMob.addListener('interstitialAdDismissed', () => {
+        console.log('AdMob Interstitial dismissed');
+        proceed();
+      });
+
+      adFailedListener = await AdMob.addListener('interstitialAdFailedToShow', (err) => {
+        console.warn('AdMob Interstitial failed to show:', err);
+        proceed();
+      });
+
+      await AdMob.showInterstitial();
+      console.log('AdMob Interstitial displayed');
+      isAdPrepared = false; // Reset state
+      
+      // Preload next ad in the background immediately
+      preloadInterstitialAd();
+    } else {
+      console.warn('Cannot display ad: failed to prepare ad');
+      proceed();
+    }
   } catch (e) {
-    console.warn('AdMob Interstitial failed:', e);
+    console.warn('AdMob Interstitial show failed:', e);
+    proceed();
+    preloadInterstitialAd(); // Retry preloading
   }
+}
+
+// Initialize App back button listener for Android (to override Android native back behavior)
+function initAndroidBackButton() {
+  document.addEventListener('backbutton', (e) => {
+    e.preventDefault(); // Intercept back key to prevent immediate exit
+
+    // 1. If any modal is active
+    const activeModal = getActiveModal();
+    if (activeModal) {
+      audio.playClick();
+
+      // If the Quit Confirmation modal is active, pressing back again immediately exits the app!
+      if (activeModal === 'quitConfirm') {
+        const AppPlugin = window.Capacitor?.Plugins?.App;
+        if (AppPlugin) {
+          AppPlugin.exitApp();
+        } else {
+          closeAllModals();
+        }
+        return;
+      }
+
+      closeAllModals();
+      
+      // If it was the pause modal, resume the game
+      if (activeModal === 'pause') {
+        if (isCountdownPaused) {
+          isCountdownPaused = false;
+          runCountdownOverlay();
+        } else if (engine && engine.state === 'paused') {
+          engine.resume();
+          audio.startBgm();
+        }
+      }
+      return;
+    }
+
+    // 2. If game screen is active, pause it and show pause modal
+    if (screens.game.classList.contains('active')) {
+      audio.playClick();
+      if (activeCountdownTimer) {
+        clearInterval(activeCountdownTimer);
+        activeCountdownTimer = null;
+        isCountdownPaused = true;
+        showModal('pause');
+      } else if (engine && (engine.state === 'memorize' || engine.state === 'input')) {
+        engine.pause();
+        audio.stopBgm();
+        showModal('pause');
+      }
+      return;
+    }
+
+    // 3. If stages screen is active, go back to home screen
+    if (screens.stages.classList.contains('active')) {
+      audio.playClick();
+      navigateTo('home');
+      return;
+    }
+
+    // 4. If home screen is active, show the Exit Confirmation modal
+    if (screens.home.classList.contains('active')) {
+      audio.playClick();
+      showModal('quitConfirm');
+    }
+  }, false);
 }
 
 // Saves a cleared level to state and localStorage
@@ -651,6 +784,14 @@ function showModal(modalName) {
       modals[key].classList.remove('active');
     }
   });
+
+  // Miss-click prevention: block button clicks for 400ms when success or gameover modal is shown
+  if (modalName === 'gameover' || modalName === 'success') {
+    isModalClickBlocked = true;
+    setTimeout(() => {
+      isModalClickBlocked = false;
+    }, 400);
+  }
 
   // Sync settings UI switches with current audio state when opening settings
   if (modalName === 'settings') {
@@ -1206,6 +1347,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   loadClearedLevels();
   initAdMob(); // Initialize AdMob!
+  initAndroidBackButton(); // Listen to native Android Back Button!
 
   // Initialize history state with exit intercept
   if (!history.state) {
@@ -1245,12 +1387,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       hud.timerText.textContent = `${(msRemaining / 1000).toFixed(3)}s`;
 
       const baseClass = isSvg ? 'timer-fill-line' : 'timer-fill';
-      if (percentage > 50) {
-        hud.timerBar.setAttribute('class', baseClass);
-      } else if (percentage > 25) {
-        hud.timerBar.setAttribute('class', `${baseClass} warning`);
-      } else {
-        hud.timerBar.setAttribute('class', `${baseClass} critical`);
+      let targetClass = baseClass;
+      if (percentage <= 25) {
+        targetClass = `${baseClass} critical`;
+      } else if (percentage <= 50) {
+        targetClass = `${baseClass} warning`;
+      }
+
+      // DOM Optimization: Prevent redundant reflows by only setting attribute when class changes
+      if (hud.timerBar.getAttribute('class') !== targetClass) {
+        hud.timerBar.setAttribute('class', targetClass);
       }
     },
 
@@ -1378,7 +1524,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       audio.playGameOver();
       triggerVibration([200, 100, 200, 100, 400]);
       showModal('gameover');
-      triggerInterstitialAd(); // Show ad on failure
     },
 
     onAllClear: () => {
@@ -1507,23 +1652,30 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Retry level actions
   document.getElementById('btnRetry').addEventListener('click', () => {
+    if (isModalClickBlocked) return;
     audio.playClick();
     closeAllModals();
-    loadAndStartStage(currentStageIndex);
+    
+    // Show ad if applicable, then start the level
+    triggerInterstitialAd(() => {
+      loadAndStartStage(currentStageIndex);
+    });
   });
 
   document.getElementById('btnGameOverHome').addEventListener('click', () => {
+    if (isModalClickBlocked) return;
     audio.playClick();
     closeAllModals();
-    navigateTo('stages');
+    
+    // Show ad if applicable, then navigate to stages
+    triggerInterstitialAd(() => {
+      navigateTo('stages');
+    });
   });
 
-  document.getElementById('btnTestConfetti').addEventListener('click', () => {
-    audio.playClick();
-    triggerConfetti();
-  });
 
   document.getElementById('btnSuccessNext').addEventListener('click', () => {
+    if (isModalClickBlocked) return;
     audio.playClick();
     closeAllModals();
     if (nextStageIndexToLoad !== null) {

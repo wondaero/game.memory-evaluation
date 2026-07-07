@@ -132,13 +132,17 @@ html {
 
 /* Safe Area Inset constraints for iOS/Android WebView wrapper */
 .app-viewport {
-  position: relative;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
   width: 100%;
-  height: 100%;
+  height: 100vh; /* Force exact 100% viewport height */
   max-width: 480px;
   min-width: 280px;
   /* Centered mobile frame for desktop testing */
-  margin: 0 auto;
+  margin: 0;
   overflow: hidden;
   background: radial-gradient(circle, #204c32 0%, #13321f 100%);
   border: 14px solid #5a3821;
@@ -387,6 +391,21 @@ html {
 
 .btn-accent:active {
   background: rgba(255, 245, 157, 0.18);
+}
+
+/* Red/Pink Chalk Button (For dangerous actions like App Exit) */
+.btn-red-chalk {
+  color: var(--chk-red);
+  border: 0;
+  background: 0;
+}
+
+.btn-red-chalk::after {
+  background-color: var(--chk-red);
+}
+
+.btn-red-chalk:active {
+  background: rgba(255, 138, 138, 0.18);
 }
 
 .btn-glow::after {
