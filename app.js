@@ -356,7 +356,7 @@ async function triggerInterstitialAd(onCompleted) {
       console.log('Ad was not preloaded. Attempting to prepare now...');
       await preloadInterstitialAd();
     }
-    
+
     if (isAdPrepared) {
       // Register listeners before showing to guarantee we capture the close/fail events
       adDismissedListener = await AdMob.addListener('interstitialAdDismissed', () => {
@@ -372,7 +372,7 @@ async function triggerInterstitialAd(onCompleted) {
       await AdMob.showInterstitial();
       console.log('AdMob Interstitial displayed');
       isAdPrepared = false; // Reset state
-      
+
       // Preload next ad in the background immediately
       preloadInterstitialAd();
     } else {
@@ -408,7 +408,7 @@ function initAndroidBackButton() {
       }
 
       closeAllModals();
-      
+
       // If it was the pause modal, resume the game
       if (activeModal === 'pause') {
         if (isCountdownPaused) {
@@ -943,18 +943,13 @@ function triggerConfetti() {
     }
   }
 
-  // Spawn corner cannons (60 particles from each bottom corner)
-  // Left corner: shoots up-right
-  for (let i = 0; i < 60; i++) {
-    const angle = -65 + Math.random() * 35;
-    const speed = 12 + Math.random() * 14;
-    particles.push(new Particle(0, height, angle, speed));
-  }
-  // Right corner: shoots up-left
-  for (let i = 0; i < 60; i++) {
-    const angle = -150 + Math.random() * 35;
-    const speed = 12 + Math.random() * 14;
-    particles.push(new Particle(width, height, angle, speed));
+  // 화면 전체 위쪽(Top)에서 흩날리며 아래로 떨어지는 꽃가루 생성
+  for (let i = 0; i < 120; i++) {
+    const x = Math.random() * width;
+    const y = -20 - Math.random() * 80; // 스폰 시차를 두기 위해 Y축 시작값을 음수 분산 처리
+    const angle = 70 + Math.random() * 40; // 70도 ~ 110도 사이 (아래쪽을 향함)
+    const speed = 1.5 + Math.random() * 4.5;
+    particles.push(new Particle(x, y, angle, speed));
   }
 
   function tick() {
@@ -1229,20 +1224,21 @@ function runCountdownOverlay() {
   }
 
   const overlay = document.getElementById('countdownOverlay');
-  const overlayNumber = overlay.querySelector('span') || overlay; // Animate inner span text
-  overlay.classList.add('show');
+  if (overlay) overlay.classList.add('show');
 
-  let countdownSec = 3;
-  overlayNumber.textContent = countdownSec;
+  const countValEl = document.querySelector('#countdownOverlay span');
+  if (countValEl) countValEl.textContent = '3';
+
+  let countdown = 3;
   audio.playTick();
-  triggerVibration(10);
 
   activeCountdownTimer = setInterval(() => {
-    countdownSec--;
-    if (countdownSec > 0) {
-      overlayNumber.textContent = countdownSec;
+    if (isCountdownPaused) return;
+
+    countdown--;
+    if (countdown > 0) {
+      if (countValEl) countValEl.textContent = countdown.toString();
       audio.playTick();
-      triggerVibration(10);
     } else {
       clearInterval(activeCountdownTimer);
       activeCountdownTimer = null;
@@ -1433,6 +1429,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       audio.playSuccess();
       triggerVibration([50, 30, 50, 30, 100]);
 
+      // 클리어 처리 전의 최고 등급 획득
+      const prevBestGrade = getBestGrade(currentSubject);
+
       saveClearedLevel(currentSubject, config.level);
       updateHomeBestText();
 
@@ -1466,37 +1465,99 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
-      // Normal stage or promotional test (level 1-89)
-      if (config.test) {
-        const promotedGrade = config.grade - 1;
-        if (promotedGrade >= 1) {
-          showPromotionToast(`${promotedGrade}등급 승급 달성!`);
-        }
-      }
-
       // Populate Success Modal Data
       document.getElementById('successClearTime').textContent = `${clearTimeSec.toFixed(3)}s`;
 
       const descEl = document.getElementById('successDesc');
       if (descEl) {
-        descEl.innerHTML = isNewRecord
-          ? '👑 <strong style="color: var(--color-accent);">개인 최고 기록을 경신했습니다!</strong>'
-          : '제한시간 안에 모든 문항을 마킹했습니다.';
+        const promotedGrade = config.grade - 1;
+        // 실제 첫 승급 조건: 시험 단계를 클리어했고, 승급된 등급이 기존 최고 등급보다 우수할(작을) 때
+        if (config.test && promotedGrade >= 1 && (prevBestGrade === 9 || promotedGrade < prevBestGrade)) {
+          descEl.innerHTML = `🎉 <strong style="color: var(--color-accent);">${promotedGrade}등급 승급 달성!</strong>`;
+        } else {
+          descEl.innerHTML = isNewRecord
+            ? '👑 <strong style="color: var(--color-accent);">개인 최고 기록을 경신했습니다!</strong>'
+            : `이전 최고 기록: ${prevBest.toFixed(3)}s`;
+        }
       }
 
-      // Configure next stage index to load
-      const nextLevelNum = config.level + 1;
+      // Configure next stage index to load (Smart Next Stage Selector)
+      const currentGrade = config.grade;
+      const clearedSet = new Set(clearedLevels[currentSubject]);
+
+      // 현재 등급 내의 일반 문제들(test가 아닌 것들, 모의고사 제외)
+      const currentGradeNormals = STAGE_DATA.filter(s => s.grade === currentGrade && !s.test && s.type !== 'mock_exam');
+      // 아직 안 깬 일반 문제들
+      const unclearedNormals = currentGradeNormals.filter(s => !clearedSet.has(s.level));
+
+      let nextStageIndex = -1;
+      let nextBtnText = '다음 문항';
+
+      if (config.type === 'mock_exam') {
+        // 모의고사인 경우 다음 모의고사로 순차 이동
+        const nextLevelNum = config.level + 1;
+        if (nextLevelNum <= STAGE_DATA.length && STAGE_DATA[nextLevelNum - 1].type === 'mock_exam') {
+          nextStageIndex = nextLevelNum - 1;
+        }
+      } else if (!config.test) {
+        // 일반 단계(1~9번)를 깬 경우
+        if ((config.stageNum % 10) === 9) {
+          // 9번째 단계에서만 안 깬 빈 단계가 있는지 검사하여 뒤로 보냄
+          if (unclearedNormals.length > 0) {
+            nextStageIndex = unclearedNormals[0].level - 1;
+            nextBtnText = `${unclearedNormals[0].stageNum}번 문항으로`;
+          } else {
+            // 전부 깼다면 비로소 10번째 시험 단계로 이동
+            const testStage = STAGE_DATA.find(s => s.grade === currentGrade && s.test);
+            if (testStage) {
+              nextStageIndex = testStage.level - 1;
+              const targetGrade = currentGrade - 1; // 9등급일 때 8등급 평가시험
+              if (targetGrade === 0) {
+                nextBtnText = '감독관 임명시험';
+              } else {
+                nextBtnText = `${targetGrade}등급 평가시험`;
+              }
+            }
+          }
+        } else {
+          // 1~8번째 단계에서는 무조건 순차적으로 다음 단계로 이동 (다 깨져 있더라도 무조건 다음 번호 문항으로)
+          const nextLevelNum = config.level + 1;
+          if (nextLevelNum <= STAGE_DATA.length) {
+            nextStageIndex = nextLevelNum - 1;
+            nextBtnText = '다음 문항';
+          }
+        }
+      } else {
+        // 시험 단계(10번)를 통과한 경우 -> 다음 등급(더 높은 등급, 즉 grade - 1)의 첫 번째 일반 단계로 이동
+        const nextGrade = currentGrade - 1; // 9등급 통과 시 8등급으로
+        if (nextGrade >= 1) {
+          const nextGradeFirstNormal = STAGE_DATA.find(s => s.grade === nextGrade && !s.test && s.type !== 'mock_exam');
+          if (nextGradeFirstNormal) {
+            nextStageIndex = nextGradeFirstNormal.level - 1;
+            nextBtnText = '다음 문항';
+          }
+        }
+      }
+
       const nextBtn = document.getElementById('btnSuccessNext');
-      if (nextLevelNum <= STAGE_DATA.length) {
+      if (nextStageIndex !== -1 && nextStageIndex < STAGE_DATA.length) {
         nextBtn.style.display = 'block';
-        nextStageIndexToLoad = nextLevelNum - 1;
+        nextStageIndexToLoad = nextStageIndex;
+        nextBtn.textContent = nextBtnText;
       } else {
         nextBtn.style.display = 'none';
+        nextStageIndexToLoad = null;
       }
 
       // Show the Success Modal with a short delay to let the user see the board
       setTimeout(() => {
         showModal('success');
+
+        // 팝업이 화면에 나타난 후에 꽃가루를 양옆 아래에서 위로 쏘아 올림
+        const promotedGrade = config.grade - 1;
+        if (config.test && promotedGrade >= 1 && (prevBestGrade === 9 || promotedGrade < prevBestGrade)) {
+          triggerConfetti();
+        }
       }, 800);
     },
 
@@ -1556,12 +1617,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       // Update best record on stages screen
       const bestGrade = getBestGrade(sub);
       const bestRecordEl = document.getElementById('stagesBestRecord');
+      bestRecordEl.className = 'stages-best-record grade-tag';
       if (bestGrade === 0) {
         bestRecordEl.textContent = `감독관`;
         bestRecordEl.classList.add('supervisor-master');
       } else {
         bestRecordEl.textContent = `${bestGrade}등급`;
-        bestRecordEl.classList.remove('supervisor-master');
         bestRecordEl.classList.add(`grade-${bestGrade}`);
       }
 
@@ -1655,7 +1716,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (isModalClickBlocked) return;
     audio.playClick();
     closeAllModals();
-    
+
     // Show ad if applicable, then start the level
     triggerInterstitialAd(() => {
       loadAndStartStage(currentStageIndex);
@@ -1666,7 +1727,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (isModalClickBlocked) return;
     audio.playClick();
     closeAllModals();
-    
+
     // Show ad if applicable, then navigate to stages
     triggerInterstitialAd(() => {
       navigateTo('stages');
@@ -1698,7 +1759,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btnSettingsClose').addEventListener('click', () => {
     audio.playClick();
     closeAllModals();
-    if (currentScreen === 'game') {
+    if (isGameActive) {
       showModal('pause');
     }
   });

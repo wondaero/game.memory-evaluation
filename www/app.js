@@ -293,10 +293,10 @@ async function preloadInterstitialAd() {
   const AdMob = window.Capacitor?.Plugins?.AdMob;
   if (!AdMob) return;
   try {
-    const adId = 'ca-app-pub-3940256099942544/1033173712'; // Official Test ID
+    const adId = 'ca-app-pub-7511616659477982/3785147978'; // Real Ad Unit ID
     await AdMob.prepareInterstitial({
       adId: adId,
-      isTesting: true
+      isTesting: false
     });
     isAdPrepared = true;
     console.log('AdMob Interstitial preloaded successfully');
@@ -312,7 +312,7 @@ async function initAdMob() {
   if (!AdMob) return;
   try {
     await AdMob.initialize({
-      initializeForTesting: true
+      initializeForTesting: false
     });
     console.log('AdMob initialized successfully');
     // Start preloading the first ad in the background immediately
@@ -404,6 +404,13 @@ function initAndroidBackButton() {
         } else {
           closeAllModals();
         }
+        return;
+      }
+
+      // If it is the gameover, success, or allclear modal, go back to stages screen
+      if (activeModal === 'gameover' || activeModal === 'success' || activeModal === 'allclear') {
+        closeAllModals();
+        navigateTo('stages');
         return;
       }
 
@@ -1160,7 +1167,7 @@ function buildStageSelector() {
         });
       } else {
         btn.classList.add('locked');
-        btn.innerHTML = '🔒';
+        btn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: block; opacity: 0.5;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
       }
 
       grid.appendChild(btn);
@@ -1207,7 +1214,7 @@ function buildStageSelector() {
         });
       } else {
         testBtn.classList.add('locked');
-        testBtn.innerHTML = '🔒';
+        testBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: block; opacity: 0.5;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>';
       }
       grid.appendChild(testBtn);
     }
@@ -1448,7 +1455,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       // Update HUD to show clear time during the success state transition
       hud.targetNumber.textContent = isNewRecord ? '신기록!' : '통과!';
-      hud.timerText.textContent = isNewRecord ? `👑 ${clearTimeSec.toFixed(3)}s` : `${clearTimeSec.toFixed(3)}s`;
+      hud.timerText.textContent = `${clearTimeSec.toFixed(3)}s`;
 
       if (config.test && config.grade === 1) {
         // Level 90: All Clear!
@@ -1460,7 +1467,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         const descriptionEl = document.querySelector('#modalAllClear .modal-description');
         if (descriptionEl) {
-          descriptionEl.innerHTML = `축하합니다! 1등급 최종 시험을 통과하여 감독관으로 임명되었습니다!<br><br>최종 시험 기록: <strong>${clearTimeSec.toFixed(3)}s</strong>${isNewRecord ? ' <span style="color: var(--color-accent);">👑 신기록!</span>' : ''}`;
+          descriptionEl.innerHTML = `축하합니다! 1등급 최종 시험을 통과하여 감독관으로 임명되었습니다!<br><br>최종 시험 기록: <strong>${clearTimeSec.toFixed(3)}s</strong>${isNewRecord ? ' <span style="color: var(--color-accent);">신기록!</span>' : ''}`;
         }
         showModal('allclear');
         return;
@@ -1480,18 +1487,50 @@ document.addEventListener('DOMContentLoaded', async () => {
       const descEl = document.getElementById('successDesc');
       if (descEl) {
         descEl.innerHTML = isNewRecord
-          ? '👑 <strong style="color: var(--color-accent);">개인 최고 기록을 경신했습니다!</strong>'
+          ? '<strong style="color: var(--color-accent);">개인 최고 기록을 경신했습니다!</strong>'
           : '제한시간 안에 모든 문항을 마킹했습니다.';
       }
 
-      // Configure next stage index to load
-      const nextLevelNum = config.level + 1;
-      const nextBtn = document.getElementById('btnSuccessNext');
-      if (nextLevelNum <= STAGE_DATA.length) {
-        nextBtn.style.display = 'block';
-        nextStageIndexToLoad = nextLevelNum - 1;
+      // Configure next stage index to load (Smart Next Stage Selector)
+      const currentGrade = config.grade;
+      const clearedSet = new Set(clearedLevels[currentSubject]);
+      
+      // Find all normal stages in the current grade (1 to 9)
+      const currentGradeNormals = STAGE_DATA.filter(s => s.grade === currentGrade && !s.test);
+      // Find uncleared normal stages in the current grade
+      const unclearedNormals = currentGradeNormals.filter(s => !clearedSet.has(s.level));
+      
+      let nextStageIndex = -1;
+      
+      if (unclearedNormals.length > 0) {
+        // If there are uncleared normal stages, go to the lowest numbered one
+        nextStageIndex = unclearedNormals[0].level - 1;
       } else {
-        nextBtn.style.display = 'none';
+        // If all normal stages are cleared, check the test stage of the current grade (Stage 10)
+        const testConfig = STAGE_DATA.find(s => s.grade === currentGrade && s.test);
+        if (testConfig) {
+          if (!clearedSet.has(testConfig.level)) {
+            // If the test stage is not cleared, load the test stage (Stage 10)
+            nextStageIndex = testConfig.level - 1;
+          } else {
+            // If the test stage is also cleared, promote to the next grade's first stage
+            const nextGrade = currentGrade - 1; // e.g., Grade 9 -> Grade 8
+            if (nextGrade >= 1) {
+              const nextGradeFirstNormal = STAGE_DATA.find(s => s.grade === nextGrade && !s.test);
+              if (nextGradeFirstNormal) {
+                nextStageIndex = nextGradeFirstNormal.level - 1;
+              }
+            }
+          }
+        }
+      }
+      
+      const nextBtn = document.getElementById('btnSuccessNext');
+      if (nextStageIndex !== -1 && nextStageIndex < STAGE_DATA.length) {
+        nextBtn.style.display = 'block';
+        nextStageIndexToLoad = nextStageIndex;
+      } else {
+        nextBtn.style.display = 'none'; // No more stages (Game Cleared!)
       }
 
       // Show the Success Modal with a short delay to let the user see the board
